@@ -392,7 +392,7 @@ export function AdminDashboard() {
 
   if (checkingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f3f4f6] text-[#48505e]">
+      <div className="flex min-h-screen items-center justify-center bg-[#ecece8] text-[#48505e]">
         Проверка доступа...
       </div>
     );
@@ -401,7 +401,7 @@ export function AdminDashboard() {
   if (!authenticated) {
     return (
       <MotionProvider>
-        <div className="flex min-h-screen items-center justify-center bg-[#f3f4f6] px-4">
+        <div className="flex min-h-screen items-center justify-center bg-[#ecece8] px-4">
           <motion.form
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -410,19 +410,19 @@ export function AdminDashboard() {
             className="w-full max-w-md rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white p-6 shadow-[0_10px_30px_rgba(20,23,28,0.06)] sm:p-8"
           >
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#14171c] text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#121417] text-white">
                 <Lock className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-[13px] text-[#48505e] hover:text-[#14171c]"
+                className="inline-flex items-center gap-1.5 text-[13px] text-[#48505e] hover:text-[#121417]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                 На сайт
               </Link>
             </div>
 
-            <h1 className="mt-5 text-[22px] font-semibold text-[#14171c]">
+            <h1 className="mt-5 text-[22px] font-semibold text-[#121417]">
               Панель администратора
             </h1>
             <p className="mt-1.5 text-[14px] text-[#48505e]">
@@ -445,7 +445,7 @@ export function AdminDashboard() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Введите пароль"
-                  className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] text-[#14171c] focus:border-[#c43129] focus:outline-none"
+                  className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] text-[#121417] focus:border-[#e84a27] focus:outline-none"
                 />
               </div>
 
@@ -457,7 +457,7 @@ export function AdminDashboard() {
 
               <button
                 type="submit"
-                className="h-11 w-full cursor-pointer rounded-lg bg-[#14171c] text-[14px] font-medium text-white transition-colors hover:bg-[#272c35]"
+                className="h-11 w-full cursor-pointer rounded-lg bg-[#121417] text-[14px] font-medium text-white transition-colors hover:bg-[#272c35]"
               >
                 Войти в панель
               </button>
@@ -470,11 +470,11 @@ export function AdminDashboard() {
 
   return (
     <MotionProvider>
-      <div className="flex min-h-screen bg-[#f3f4f6] text-[#14171c]">
+      <div className="flex min-h-screen bg-[#ecece8] text-[#121417]">
         {/* Sidebar */}
         <aside className="hidden w-64 shrink-0 flex-col border-r border-[rgba(20,23,28,0.09)] bg-white p-4 lg:flex">
           <div className="border-b border-[rgba(20,23,28,0.08)] pb-4">
-            <div className="text-[15px] font-semibold text-[#14171c]">
+            <div className="text-[15px] font-semibold text-[#121417]">
               {content.contacts.brandName}
             </div>
             <div className="mt-0.5 text-[12px] text-[#6c7483]">
@@ -493,13 +493,13 @@ export function AdminDashboard() {
                   onClick={() => setActiveTab(item.id)}
                   className={`flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-[13px] transition-colors duration-150 ${
                     active
-                      ? "bg-[#14171c] font-medium text-white"
-                      : "text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
+                      ? "bg-[#121417] font-medium text-white"
+                      : "text-[#48505e] hover:bg-[#ecece8] hover:text-[#121417]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 ${
-                      active ? "text-[#c43129]" : "text-[#6c7483]"
+                      active ? "text-[#e84a27]" : "text-[#6c7483]"
                     }`}
                     strokeWidth={1.5}
                   />
@@ -521,7 +521,7 @@ export function AdminDashboard() {
           <div className="space-y-1 border-t border-[rgba(20,23,28,0.08)] pt-4">
             <Link
               href="/"
-              className="flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
+              className="flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#ecece8] hover:text-[#121417]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
               Открыть сайт
@@ -529,7 +529,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
+              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#ecece8] hover:text-[#b91c1c]"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} />
               Выйти
@@ -540,7 +540,7 @@ export function AdminDashboard() {
         {/* Main area */}
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-16 items-center justify-between border-b border-[rgba(20,23,28,0.09)] bg-white px-4 sm:px-8">
-            <h1 className="text-[18px] font-semibold text-[#14171c]">
+            <h1 className="text-[18px] font-semibold text-[#121417]">
               {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
             </h1>
 
@@ -560,7 +560,7 @@ export function AdminDashboard() {
 
               <Link
                 href="/"
-                className="rounded-lg border border-[rgba(20,23,28,0.12)] bg-white px-3 py-1.5 text-[13px] text-[#48505e] hover:text-[#14171c] lg:hidden"
+                className="rounded-lg border border-[rgba(20,23,28,0.12)] bg-white px-3 py-1.5 text-[13px] text-[#48505e] hover:text-[#121417] lg:hidden"
               >
                 На сайт
               </Link>
@@ -576,8 +576,8 @@ export function AdminDashboard() {
                 onClick={() => setActiveTab(item.id)}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-[12px] ${
                   activeTab === item.id
-                    ? "bg-[#14171c] font-medium text-white"
-                    : "bg-[#f3f4f6] text-[#48505e]"
+                    ? "bg-[#121417] font-medium text-white"
+                    : "bg-[#ecece8] text-[#48505e]"
                 }`}
               >
                 {item.label}
@@ -590,7 +590,7 @@ export function AdminDashboard() {
             {activeTab === "content" && (
               <form onSubmit={saveContent} className="space-y-6">
                 <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
-                  <h2 className="text-[16px] font-semibold text-[#14171c]">
+                  <h2 className="text-[16px] font-semibold text-[#121417]">
                     Главный экран
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -630,7 +630,7 @@ export function AdminDashboard() {
                 </section>
 
                 <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
-                  <h2 className="text-[16px] font-semibold text-[#14171c]">
+                  <h2 className="text-[16px] font-semibold text-[#121417]">
                     Контакты (+998 и адрес в Ташкенте)
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -733,7 +733,7 @@ export function AdminDashboard() {
                 </section>
 
                 <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
-                  <h2 className="text-[16px] font-semibold text-[#14171c]">
+                  <h2 className="text-[16px] font-semibold text-[#121417]">
                     Сезонный пакет (цены в сумах)
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -796,7 +796,7 @@ export function AdminDashboard() {
 
                 <button
                   type="submit"
-                  className="h-11 cursor-pointer rounded-lg bg-[#c43129] px-6 text-[14px] font-medium text-white hover:bg-[#a82620]"
+                  className="h-11 cursor-pointer rounded-lg bg-[#e84a27] px-6 text-[14px] font-medium text-white hover:bg-[#cf3d1d]"
                 >
                   Сохранить изменения контента
                 </button>
@@ -810,7 +810,7 @@ export function AdminDashboard() {
                   onSubmit={addService}
                   className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                 >
-                  <h2 className="text-[15px] font-semibold text-[#14171c]">
+                  <h2 className="text-[15px] font-semibold text-[#121417]">
                     Добавить услугу в прайс-лист
                   </h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -873,7 +873,7 @@ export function AdminDashboard() {
                     />
                     <button
                       type="submit"
-                      className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#c43129] px-4 text-[13px] font-medium text-white hover:bg-[#a82620]"
+                      className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#e84a27] px-4 text-[13px] font-medium text-white hover:bg-[#cf3d1d]"
                     >
                       <Plus className="h-4 w-4" strokeWidth={1.6} />
                       Добавить
@@ -935,7 +935,7 @@ export function AdminDashboard() {
                               <button
                                 type="button"
                                 onClick={() => void saveServiceEdit()}
-                                className="h-9 cursor-pointer rounded-lg bg-[#14171c] px-3 text-[12px] font-medium text-white"
+                                className="h-9 cursor-pointer rounded-lg bg-[#121417] px-3 text-[12px] font-medium text-white"
                               >
                                 Сохранить
                               </button>
@@ -947,12 +947,12 @@ export function AdminDashboard() {
                               <div className="text-[12px] text-[#6c7483]">
                                 {svc.category}, {svc.duration}
                               </div>
-                              <div className="mt-0.5 text-[15px] font-medium text-[#14171c]">
+                              <div className="mt-0.5 text-[15px] font-medium text-[#121417]">
                                 {svc.title}
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
-                              <span className="text-[15px] font-semibold tabular-nums text-[#14171c]">
+                              <span className="text-[15px] font-semibold tabular-nums text-[#121417]">
                                 {formatUZS(svc.price_uzs)}
                               </span>
                               <button
@@ -962,7 +962,7 @@ export function AdminDashboard() {
                                   setEditingServiceId(svc.id);
                                   setEditServiceDraft(svc);
                                 }}
-                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
+                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#ecece8] hover:text-[#121417]"
                               >
                                 <Pencil className="h-4 w-4" strokeWidth={1.5} />
                               </button>
@@ -970,7 +970,7 @@ export function AdminDashboard() {
                                 type="button"
                                 aria-label="Удалить услугу"
                                 onClick={() => void deleteService(svc.id)}
-                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
+                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#ecece8] hover:text-[#b91c1c]"
                               >
                                 <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                               </button>
@@ -991,7 +991,7 @@ export function AdminDashboard() {
                   onSubmit={addQa}
                   className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                 >
-                  <h2 className="text-[15px] font-semibold text-[#14171c]">
+                  <h2 className="text-[15px] font-semibold text-[#121417]">
                     Добавить вопрос и ответ в базу знаний AI-ассистента
                   </h2>
                   <p className="mt-1 text-[13px] text-[#48505e]">
@@ -1031,7 +1031,7 @@ export function AdminDashboard() {
                       />
                       <button
                         type="submit"
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c43129] px-5 text-[13px] font-medium text-white hover:bg-[#a82620]"
+                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#e84a27] px-5 text-[13px] font-medium text-white hover:bg-[#cf3d1d]"
                       >
                         <Plus className="h-4 w-4" strokeWidth={1.6} />
                         Сохранить в БД
@@ -1113,7 +1113,7 @@ export function AdminDashboard() {
                                 <button
                                   type="button"
                                   onClick={() => void saveQaEdit(item.id)}
-                                  className="h-9 cursor-pointer rounded-lg bg-[#14171c] px-4 text-[12px] font-medium text-white"
+                                  className="h-9 cursor-pointer rounded-lg bg-[#121417] px-4 text-[12px] font-medium text-white"
                                 >
                                   Сохранить
                                 </button>
@@ -1129,7 +1129,7 @@ export function AdminDashboard() {
                                     className={
                                       item.source === "admin"
                                         ? "font-medium text-[#15803d]"
-                                        : "font-medium text-[#c43129]"
+                                        : "font-medium text-[#e84a27]"
                                     }
                                   >
                                     {item.source === "admin"
@@ -1142,7 +1142,7 @@ export function AdminDashboard() {
                                     </span>
                                   )}
                                 </div>
-                                <h3 className="text-[15px] font-medium text-[#14171c]">
+                                <h3 className="text-[15px] font-medium text-[#121417]">
                                   {item.question}
                                 </h3>
                               </div>
@@ -1160,7 +1160,7 @@ export function AdminDashboard() {
                                       is_active: item.is_active,
                                     });
                                   }}
-                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
+                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#ecece8] hover:text-[#121417]"
                                 >
                                   <Pencil className="h-4 w-4" strokeWidth={1.5} />
                                 </button>
@@ -1168,7 +1168,7 @@ export function AdminDashboard() {
                                   type="button"
                                   aria-label="Удалить Q&A"
                                   onClick={() => void deleteQa(item.id)}
-                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
+                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#ecece8] hover:text-[#b91c1c]"
                                 >
                                   <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                                 </button>
@@ -1215,14 +1215,14 @@ export function AdminDashboard() {
                               setEditingMsgId(msg.id);
                               setEditingMsgText(msg.content);
                             }}
-                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
+                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#ecece8] hover:text-[#121417]"
                           >
                             <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                           <button
                             type="button"
                             onClick={() => void deleteAdminMessage(msg.id)}
-                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
+                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#ecece8] hover:text-[#b91c1c]"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
@@ -1240,7 +1240,7 @@ export function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => void saveAdminMessageEdit(msg.id)}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#14171c] px-3 text-[12px] font-medium text-white"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#121417] px-3 text-[12px] font-medium text-white"
                           >
                             <Check className="h-3.5 w-3.5" strokeWidth={1.7} />
                             Сохранить
@@ -1254,7 +1254,7 @@ export function AdminDashboard() {
                           </button>
                         </div>
                       ) : (
-                        <p className="mt-2 text-[14px] text-[#14171c]">
+                        <p className="mt-2 text-[14px] text-[#121417]">
                           {msg.content}
                         </p>
                       )}
@@ -1275,13 +1275,13 @@ export function AdminDashboard() {
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
                         <div className="flex flex-wrap items-center gap-2.5">
-                          <span className="text-[16px] font-semibold text-[#14171c]">
+                          <span className="text-[16px] font-semibold text-[#121417]">
                             {fb.name}
                           </span>
-                          <span className="text-[14px] font-medium tabular-nums text-[#c43129]">
+                          <span className="text-[14px] font-medium tabular-nums text-[#e84a27]">
                             {fb.phone}
                           </span>
-                          <span className="rounded bg-[#f3f4f6] px-2 py-0.5 text-[11px] font-medium text-[#48505e]">
+                          <span className="rounded bg-[#ecece8] px-2 py-0.5 text-[11px] font-medium text-[#48505e]">
                             {fb.source === "telegram_mini_app"
                               ? "Telegram Mini App"
                               : "Сайт"}
@@ -1300,7 +1300,7 @@ export function AdminDashboard() {
                           )}
                         </div>
                         {fb.message && (
-                          <p className="mt-2 text-[14px] text-[#14171c]">
+                          <p className="mt-2 text-[14px] text-[#121417]">
                             {fb.message}
                           </p>
                         )}
@@ -1315,7 +1315,7 @@ export function AdminDashboard() {
                               e.target.value as FeedbackSubmission["status"]
                             )
                           }
-                          className="h-9 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-2.5 text-[12px] text-[#14171c]"
+                          className="h-9 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-2.5 text-[12px] text-[#121417]"
                         >
                           <option value="new">Новая</option>
                           <option value="in_progress">В работе</option>
@@ -1325,7 +1325,7 @@ export function AdminDashboard() {
                           type="button"
                           aria-label="Удалить заявку"
                           onClick={() => void deleteFeedback(fb.id)}
-                          className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
+                          className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#ecece8] hover:text-[#b91c1c]"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
@@ -1339,7 +1339,7 @@ export function AdminDashboard() {
             {/* TAB 6: AI SETTINGS */}
             {activeTab === "settings" && (
               <div className="max-w-xl rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
-                <h2 className="text-[16px] font-semibold text-[#14171c]">
+                <h2 className="text-[16px] font-semibold text-[#121417]">
                   Модель AI-агента при отсутствии ответа в БД
                 </h2>
                 <p className="mt-1.5 text-[14px] text-[#48505e]">
@@ -1354,14 +1354,14 @@ export function AdminDashboard() {
                     onClick={() => void updateProvider("gemini")}
                     className={`cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                       aiProvider === "gemini"
-                        ? "border-[#c43129] bg-[#c43129]/5"
-                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#14171c]"
+                        ? "border-[#e84a27] bg-[#e84a27]/5"
+                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#121417]"
                     }`}
                   >
-                    <div className="text-[12px] font-medium text-[#c43129]">
+                    <div className="text-[12px] font-medium text-[#e84a27]">
                       Google Gemini
                     </div>
-                    <div className="mt-1 text-[15px] font-semibold text-[#14171c]">
+                    <div className="mt-1 text-[15px] font-semibold text-[#121417]">
                       Gemini 3.1 Flash Lite
                     </div>
                     <div className="mt-1 text-[12px] text-[#6c7483]">
@@ -1374,14 +1374,14 @@ export function AdminDashboard() {
                     onClick={() => void updateProvider("groq")}
                     className={`cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                       aiProvider === "groq"
-                        ? "border-[#c43129] bg-[#c43129]/5"
-                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#14171c]"
+                        ? "border-[#e84a27] bg-[#e84a27]/5"
+                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#121417]"
                     }`}
                   >
-                    <div className="text-[12px] font-medium text-[#c43129]">
+                    <div className="text-[12px] font-medium text-[#e84a27]">
                       Groq Cloud
                     </div>
-                    <div className="mt-1 text-[15px] font-semibold text-[#14171c]">
+                    <div className="mt-1 text-[15px] font-semibold text-[#121417]">
                       Groq LPU Inference
                     </div>
                     <div className="mt-1 text-[12px] text-[#6c7483]">

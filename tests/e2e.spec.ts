@@ -14,9 +14,13 @@ test.describe("AVTOMASTER PRO E2E", () => {
     await expect(page.locator("body")).toContainText("сум");
     await expect(page.locator("body")).toContainText("+998 (90) 842-15-00");
 
-    // Interactive diagnostic console switching
-    await page.getByRole("button", { name: /Гибриды и ВВБ/i }).click();
+    // Interactive diagnostic chassis hotspot switching
+    await page.getByLabel("Выбрать узел: Гибриды и ВВБ").click();
     await expect(page.locator("body")).toContainText("Остаточная ёмкость SOH");
+
+    // Interactive service cost calculator
+    await page.getByRole("button", { name: "В расчёт" }).first().click();
+    await expect(page.locator("#services")).toContainText("Предварительный расчёт:");
 
     // Interactive service category filter
     await page.getByRole("button", { name: "Автоэлектрика", exact: true }).click();

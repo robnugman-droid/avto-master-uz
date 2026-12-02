@@ -3,7 +3,7 @@ import type { ContactsContent } from "@/lib/types";
 
 export function SiteFooter({ contacts }: { contacts: ContactsContent }) {
   return (
-    <footer className="mt-auto bg-[#14171c] text-[#e5e7eb]">
+    <footer className="mt-auto bg-[#121417] text-[#e5e7eb]">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <div className="text-[16px] font-semibold text-white">
