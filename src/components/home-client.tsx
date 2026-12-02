@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowDownRight, ShieldCheck, CheckCircle } from "lucide-react";
 import type { SiteContentData, ServiceItem } from "@/lib/types";
 import { MotionProvider, WORKSHOP_EASE } from "./motion-primitives";
 import { SiteHeader } from "./site-header";
@@ -37,7 +36,7 @@ export function HomeClient({
 
   return (
     <MotionProvider>
-      <div className="flex min-h-screen flex-col bg-[#161614] text-[#efece6]">
+      <div className="flex min-h-screen flex-col bg-[#f3f4f6] text-[#14171c]">
         <SiteHeader
           contacts={contacts}
           onBookClick={() => scrollToBookingWithService()}
@@ -45,24 +44,19 @@ export function HomeClient({
 
         <main className="flex-1">
           {/* Asymmetric Hero Split */}
-          <section className="border-b border-[rgba(239,236,230,0.08)]">
-            <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
+          <section className="border-b border-[rgba(20,23,28,0.09)] bg-[#f3f4f6]">
+            <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.42, ease: WORKSHOP_EASE }}
+                transition={{ duration: 0.36, ease: WORKSHOP_EASE }}
                 className="space-y-6"
               >
-                <div className="inline-flex items-center gap-2 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] px-3 py-1.5 font-mono text-[12px] text-[#a8a296]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4cc38a]" />
-                  <span>{hero.eyebrow}</span>
-                </div>
-
-                <h1 className="text-[36px] font-medium leading-[1.08] tracking-[-0.025em] text-[#efece6] sm:text-[48px] lg:text-[52px]">
+                <h1 className="text-[36px] font-semibold leading-[1.08] tracking-[-0.025em] text-[#14171c] sm:text-[48px] lg:text-[52px]">
                   {hero.title}
                 </h1>
 
-                <p className="max-w-xl text-[16px] leading-[1.6] text-[#a8a296] sm:text-[18px]">
+                <p className="max-w-lg text-[16px] leading-[1.6] text-[#48505e] sm:text-[18px]">
                   {hero.subtitle}
                 </p>
 
@@ -71,64 +65,28 @@ export function HomeClient({
                     whileTap={{ scale: 0.98 }}
                     type="button"
                     onClick={() => scrollToBookingWithService()}
-                    className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-lg bg-[#e5852d] px-6 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#f0953e]"
+                    className="inline-flex h-12 cursor-pointer items-center rounded-lg bg-[#c43129] px-6 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#a82620]"
                   >
                     {hero.primaryCta}
-                    <ArrowDownRight className="h-4 w-4" strokeWidth={1.7} />
                   </motion.button>
 
                   <a
                     href="#services"
-                    className="inline-flex h-12 items-center rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#1d1c19] px-5 text-[14px] font-medium text-[#efece6] transition-colors duration-150 hover:border-[rgba(239,236,230,0.24)] hover:bg-[#262420]"
+                    className="inline-flex h-12 items-center rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-5 text-[14px] font-medium text-[#14171c] transition-colors duration-150 hover:border-[#14171c]"
                   >
                     {hero.secondaryCta}
                   </a>
                 </div>
 
-                {/* Key workshop metrics */}
-                <div className="grid grid-cols-3 gap-4 border-t border-[rgba(239,236,230,0.08)] pt-6">
-                  <div>
-                    <div className="font-mono text-[24px] font-medium tabular-nums text-[#efece6] sm:text-[28px]">
-                      {hero.statCarsServiced}
-                    </div>
-                    <div className="mt-1 text-[12px] text-[#7d776c]">
-                      Авто обслужено в Ташкенте
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-[24px] font-medium tabular-nums text-[#efece6] sm:text-[28px]">
-                      {hero.statWarrantyMonths}
-                    </div>
-                    <div className="mt-1 text-[12px] text-[#7d776c]">
-                      Гарантия по заказ-наряду
-                    </div>
-                  </div>
-                  <div>
-                    <div className="font-mono text-[24px] font-medium tabular-nums text-[#e5852d] sm:text-[28px]">
-                      {hero.statAvgDiagnostic}
-                    </div>
-                    <div className="mt-1 text-[12px] text-[#7d776c]">
-                      Экспресс-диагностика ЭБУ
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-5 pt-1 text-[13px] text-[#7d776c]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-[#4cc38a]" strokeWidth={1.5} />
-                    Оплата в сумах (UZS) / Uzcard / Humo
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <CheckCircle className="h-4 w-4 text-[#e5852d]" strokeWidth={1.5} />
-                    Запись по номеру +998
-                  </span>
-                </div>
+                <p className="pt-2 text-[13px] text-[#6c7483]">
+                  {contacts.address} — {contacts.workHours}
+                </p>
               </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.08, ease: WORKSHOP_EASE }}
+                transition={{ duration: 0.42, delay: 0.06, ease: WORKSHOP_EASE }}
               >
                 <HeroConsole
                   onSelectService={(label) => scrollToBookingWithService(label)}

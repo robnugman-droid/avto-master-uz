@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { Wrench, Phone, MapPin, ArrowLeft, Clock } from "lucide-react";
+import { Wrench, ArrowLeft } from "lucide-react";
 import type { ServiceItem, SiteContentData } from "@/lib/types";
 import { formatUZS } from "@/lib/formatters";
 import { MotionProvider, WORKSHOP_EASE } from "./motion-primitives";
@@ -89,26 +89,26 @@ export function TelegramMiniAppClient({
         onLoad={initTelegram}
       />
 
-      <div className="min-h-screen bg-[#161614] pb-24 text-[#efece6]">
-        <header className="sticky top-0 z-30 border-b border-[rgba(239,236,230,0.08)] bg-[#111110]/95 px-4 py-3 backdrop-blur-md">
+      <div className="min-h-screen bg-[#f3f4f6] pb-24 text-[#14171c]">
+        <header className="sticky top-0 z-30 border-b border-[rgba(20,23,28,0.09)] bg-white/95 px-4 py-3 backdrop-blur-sm">
           <div className="mx-auto flex max-w-2xl items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#1d1c19] text-[#e5852d]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#c43129] text-white">
                 <Wrench className="h-4 w-4" strokeWidth={1.6} />
               </span>
               <div>
-                <div className="text-[14px] font-medium text-[#efece6]">
+                <div className="text-[14px] font-semibold text-[#14171c]">
                   {content.contacts.brandName}
                 </div>
-                <div className="font-mono text-[11px] text-[#7d776c]">
-                  Telegram Mini App {tgUserName ? `· ${tgUserName}` : ""}
+                <div className="text-[12px] text-[#6c7483]">
+                  Telegram Mini App {tgUserName ? `— ${tgUserName}` : ""}
                 </div>
               </div>
             </div>
 
             <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] px-2.5 py-1.5 text-[12px] text-[#a8a296] hover:text-[#efece6]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(20,23,28,0.12)] bg-white px-2.5 py-1.5 text-[12px] text-[#48505e] hover:text-[#14171c]"
             >
               <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
               Сайт
@@ -120,29 +120,25 @@ export function TelegramMiniAppClient({
           <motion.section
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: WORKSHOP_EASE }}
-            className="rounded-2xl border border-[rgba(239,236,230,0.09)] bg-[#1d1c19] p-5"
+            transition={{ duration: 0.28, ease: WORKSHOP_EASE }}
+            className="rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white p-5"
           >
-            <h1 className="text-[20px] font-medium text-[#efece6]">
+            <h1 className="text-[20px] font-semibold text-[#14171c]">
               Быстрая запись и прайс в сумах
             </h1>
-            <div className="mt-3 space-y-1.5 text-[13px] text-[#a8a296]">
-              <div className="flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-[#e5852d]" strokeWidth={1.5} />
-                <span>{content.contacts.address}</span>
-              </div>
-              <div className="flex items-center gap-2 font-mono tabular-nums">
-                <Phone className="h-3.5 w-3.5 text-[#e5852d]" strokeWidth={1.5} />
-                <span>{content.contacts.phonePrimary}</span>
+            <div className="mt-2.5 space-y-1 text-[13px] text-[#48505e]">
+              <div>{content.contacts.address}</div>
+              <div className="font-medium tabular-nums text-[#14171c]">
+                {content.contacts.phonePrimary}
               </div>
             </div>
           </motion.section>
 
           <section className="space-y-2.5">
-            <h2 className="text-[15px] font-medium text-[#efece6]">
+            <h2 className="text-[15px] font-semibold text-[#14171c]">
               Популярные работы
             </h2>
-            <div className="space-y-2">
+            <div className="divide-y divide-[rgba(20,23,28,0.08)] overflow-hidden rounded-xl border border-[rgba(20,23,28,0.1)] bg-white">
               {services.slice(0, 6).map((svc) => (
                 <button
                   key={svc.id}
@@ -153,21 +149,17 @@ export function TelegramMiniAppClient({
                       .getElementById("booking")
                       ?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-3.5 text-left transition-colors hover:border-[#e5852d]/60"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#f3f4f6]"
                 >
                   <div className="min-w-0">
-                    <div className="text-[14px] font-medium text-[#efece6]">
+                    <div className="text-[14px] font-medium text-[#14171c]">
                       {svc.title}
                     </div>
-                    <div className="mt-0.5 flex items-center gap-2 font-mono text-[11px] text-[#7d776c]">
-                      <span>{svc.category}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" strokeWidth={1.5} />
-                        {svc.duration}
-                      </span>
+                    <div className="mt-0.5 text-[12px] text-[#6c7483]">
+                      {svc.category}, {svc.duration}
                     </div>
                   </div>
-                  <div className="shrink-0 font-mono text-[14px] font-medium tabular-nums text-[#e5852d]">
+                  <div className="shrink-0 text-[14px] font-semibold tabular-nums text-[#c43129]">
                     от {formatUZS(svc.price_uzs)}
                   </div>
                 </button>

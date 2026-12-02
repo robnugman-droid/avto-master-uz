@@ -72,7 +72,7 @@ export function AIAssistantWidget() {
         }
       })
       .catch(() => {
-        // Ignore if DB API is not connected yet
+        // Ignore if API unavailable
       });
   }, []);
 
@@ -126,7 +126,6 @@ export function AIAssistantWidget() {
         ]);
       }
     } catch {
-      // Visual-stage fallback against local seed Q&A
       const norm = normalizeQuestion(trimmed);
       const localMatch = DEFAULT_QA_ENTRIES.find((entry) => {
         const qNorm = normalizeQuestion(entry.question);
@@ -141,7 +140,7 @@ export function AIAssistantWidget() {
         role: "assistant",
         content: localMatch
           ? localMatch.answer
-          : "По этому вопросу мастер уточнит стоимость после осмотра или запуска AI-агента. Вы также можете оставить номер +998 в форме записи ниже — ответим за 10 минут.",
+          : "По этому вопросу мастер уточнит стоимость после осмотра. Вы также можете оставить номер +998 в форме записи — перезвоним в течение 10 минут.",
         source: localMatch ? "database" : "gemini",
         qa_entry_id: localMatch ? localMatch.id : null,
         is_edited: false,
@@ -198,7 +197,7 @@ export function AIAssistantWidget() {
         }
       }
     } catch {
-      // Visual fallback keeps optimistic edit
+      // Keep optimistic edit
     }
   };
 
@@ -209,7 +208,7 @@ export function AIAssistantWidget() {
         method: "DELETE",
       });
     } catch {
-      // Visual fallback keeps optimistic removal
+      // Keep optimistic removal
     }
   };
 
@@ -222,26 +221,25 @@ export function AIAssistantWidget() {
         {isOpen && (
           <motion.section
             data-testid="ai-assistant-panel"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.96 }}
-            transition={{ duration: 0.24, ease: WORKSHOP_EASE }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.22, ease: WORKSHOP_EASE }}
             style={{ transformOrigin: "bottom right" }}
-            className="mb-3 flex h-[520px] max-h-[78vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[rgba(239,236,230,0.14)] bg-[#161614] shadow-[0_20px_50px_rgba(0,0,0,0.55)] sm:w-[400px]"
+            className="mb-3 flex h-[520px] max-h-[78vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-[rgba(20,23,28,0.14)] bg-white shadow-[0_18px_42px_rgba(20,23,28,0.16)] sm:w-[400px]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[rgba(239,236,230,0.09)] bg-[#111110] px-4 py-3.5">
+            <div className="flex items-center justify-between border-b border-[rgba(20,23,28,0.08)] bg-[#14171c] px-4 py-3.5 text-white">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[rgba(229,133,45,0.35)] bg-[#1d1c19] text-[#e5852d]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#c43129] text-white">
                   <Bot className="h-4 w-4" strokeWidth={1.6} />
                 </span>
                 <div>
-                  <div className="flex items-center gap-2 text-[14px] font-medium text-[#efece6]">
-                    AI-консультант сервиса
-                    <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#4cc38a]" />
+                  <div className="text-[14px] font-medium text-white">
+                    Консультант сервиса
                   </div>
-                  <div className="font-mono text-[11px] text-[#7d776c]">
-                    База знаний + Gemini / Groq
+                  <div className="text-[11px] text-[#9ca3af]">
+                    База ответов и AI-помощник
                   </div>
                 </div>
               </div>
@@ -250,7 +248,7 @@ export function AIAssistantWidget() {
                 type="button"
                 aria-label="Закрыть ассистента"
                 onClick={() => setIsOpen(false)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#a8a296] transition-colors hover:bg-[#262420] hover:text-[#efece6]"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[#9ca3af] transition-colors hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" strokeWidth={1.5} />
               </button>
@@ -259,19 +257,19 @@ export function AIAssistantWidget() {
             {/* Messages */}
             <div
               ref={scrollRef}
-              className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+              className="flex-1 space-y-3 overflow-y-auto bg-[#f3f4f6] px-4 py-4"
             >
               {messages.length === 0 && (
                 <div className="space-y-3">
-                  <div className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-3.5 text-[13px] leading-relaxed text-[#a8a296]">
-                    Спросите о ценах в сумах, ремонте гибридов, диагностике или
-                    графике работы. Сначала проверяю базу ответов сервиса, а
-                    если ответа нет — подключаю ИИ-агента и сохраняю ответ.
+                  <div className="rounded-xl border border-[rgba(20,23,28,0.08)] bg-white p-3.5 text-[13px] leading-relaxed text-[#48505e]">
+                    Подскажу цены в сумах, условия диагностики гибридов и время
+                    записи. Сначала ищу ответ в базе сервиса, а если его нет —
+                    подключаю ИИ-агента и сохраняю ответ.
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="font-mono text-[11px] text-[#7d776c]">
-                      Частые вопросы
+                    <div className="text-[12px] font-medium text-[#6c7483]">
+                      Быстрые вопросы
                     </div>
                     <div className="flex flex-col gap-1.5">
                       {QUICK_PROMPTS.map((q) => (
@@ -279,7 +277,7 @@ export function AIAssistantWidget() {
                           key={q}
                           type="button"
                           onClick={() => void askAssistant(q)}
-                          className="cursor-pointer rounded-lg border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] px-3 py-2 text-left text-[12px] text-[#efece6] transition-colors duration-150 hover:border-[#e5852d]/60 hover:bg-[#262420]"
+                          className="cursor-pointer rounded-lg border border-[rgba(20,23,28,0.1)] bg-white px-3 py-2 text-left text-[12px] text-[#14171c] transition-colors duration-150 hover:border-[#c43129]"
                         >
                           {q}
                         </button>
@@ -300,8 +298,8 @@ export function AIAssistantWidget() {
                       layout
                       initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.2, ease: WORKSHOP_EASE }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: WORKSHOP_EASE }}
                       data-testid={`chat-message-${msg.role}`}
                       className={`group flex flex-col ${
                         isUser ? "items-end" : "items-start"
@@ -310,34 +308,42 @@ export function AIAssistantWidget() {
                       <div
                         className={`max-w-[88%] rounded-xl px-3.5 py-2.5 text-[13px] leading-relaxed ${
                           isUser
-                            ? "bg-[#262420] text-[#efece6] border border-[rgba(229,133,45,0.3)]"
-                            : "bg-[#1d1c19] text-[#efece6] border border-[rgba(239,236,230,0.08)]"
+                            ? "bg-[#14171c] text-white"
+                            : "border border-[rgba(20,23,28,0.09)] bg-white text-[#14171c]"
                         }`}
                       >
                         <div className="mb-1 flex items-center justify-between gap-3">
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#7d776c]">
+                          <span
+                            className={`inline-flex items-center gap-1.5 text-[11px] ${
+                              isUser ? "text-[#9ca3af]" : "text-[#6c7483]"
+                            }`}
+                          >
                             {msg.source === "database" ? (
                               <Database
-                                className="h-3 w-3 text-[#4cc38a]"
+                                className="h-3 w-3 text-[#15803d]"
                                 strokeWidth={1.5}
                               />
                             ) : !isUser ? (
                               <Bot
-                                className="h-3 w-3 text-[#e5852d]"
+                                className="h-3 w-3 text-[#c43129]"
                                 strokeWidth={1.5}
                               />
                             ) : null}
-                            {sourceLabel(msg.source)}
-                            {msg.is_edited && " · ред."}
+                            <span>{sourceLabel(msg.source)}</span>
+                            {msg.is_edited && <span>(изменено)</span>}
                           </span>
 
                           {!isEditing && (
-                            <span className="flex items-center gap-1 opacity-80 transition-opacity group-hover:opacity-100">
+                            <span className="flex items-center gap-1 opacity-75 transition-opacity group-hover:opacity-100">
                               <button
                                 type="button"
                                 aria-label="Редактировать сообщение"
                                 onClick={() => startEdit(msg)}
-                                className="cursor-pointer rounded p-0.5 text-[#7d776c] hover:bg-[#111110] hover:text-[#efece6]"
+                                className={`cursor-pointer rounded p-0.5 ${
+                                  isUser
+                                    ? "text-[#9ca3af] hover:text-white"
+                                    : "text-[#6c7483] hover:text-[#14171c]"
+                                }`}
                               >
                                 <Pencil className="h-3 w-3" strokeWidth={1.5} />
                               </button>
@@ -345,7 +351,11 @@ export function AIAssistantWidget() {
                                 type="button"
                                 aria-label="Удалить сообщение"
                                 onClick={() => void deleteMessage(msg.id)}
-                                className="cursor-pointer rounded p-0.5 text-[#7d776c] hover:bg-[#111110] hover:text-[#e5484d]"
+                                className={`cursor-pointer rounded p-0.5 ${
+                                  isUser
+                                    ? "text-[#9ca3af] hover:text-[#f87171]"
+                                    : "text-[#6c7483] hover:text-[#b91c1c]"
+                                }`}
                               >
                                 <Trash2 className="h-3 w-3" strokeWidth={1.5} />
                               </button>
@@ -360,20 +370,22 @@ export function AIAssistantWidget() {
                               value={editingText}
                               onChange={(e) => setEditingText(e.target.value)}
                               aria-label="Текст редактирования"
-                              className="w-full rounded-lg border border-[rgba(239,236,230,0.16)] bg-[#111110] p-2 text-[13px] text-[#efece6] focus:border-[#e5852d] focus:outline-none"
+                              className="w-full rounded-lg border border-[rgba(20,23,28,0.16)] bg-white p-2 text-[13px] text-[#14171c] focus:border-[#c43129] focus:outline-none"
                             />
                             <div className="flex items-center justify-end gap-1.5">
                               <button
                                 type="button"
                                 onClick={cancelEdit}
-                                className="cursor-pointer rounded px-2 py-1 text-[11px] text-[#a8a296] hover:bg-[#111110]"
+                                className={`cursor-pointer rounded px-2 py-1 text-[11px] ${
+                                  isUser ? "text-[#d1d5db]" : "text-[#6c7483]"
+                                }`}
                               >
                                 Отмена
                               </button>
                               <button
                                 type="button"
                                 onClick={() => void saveEdit(msg)}
-                                className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#e5852d] px-2.5 py-1 text-[11px] font-medium text-[#111110]"
+                                className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#c43129] px-2.5 py-1 text-[11px] font-medium text-white"
                               >
                                 <Check className="h-3 w-3" strokeWidth={1.8} />
                                 Сохранить
@@ -390,9 +402,9 @@ export function AIAssistantWidget() {
               </AnimatePresence>
 
               {loading && (
-                <div className="flex items-center gap-2 text-[12px] text-[#a8a296]">
+                <div className="flex items-center gap-2 text-[12px] text-[#48505e]">
                   <Loader2
-                    className="h-3.5 w-3.5 animate-spin text-[#e5852d]"
+                    className="h-3.5 w-3.5 animate-spin text-[#c43129]"
                     strokeWidth={1.5}
                   />
                   <span>Проверяю базу и формирую ответ...</span>
@@ -403,22 +415,22 @@ export function AIAssistantWidget() {
             {/* Input */}
             <form
               onSubmit={handleSubmit}
-              className="flex items-center gap-2 border-t border-[rgba(239,236,230,0.09)] bg-[#111110] p-3"
+              className="flex items-center gap-2 border-t border-[rgba(20,23,28,0.08)] bg-white p-3"
             >
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Задайте вопрос по ремонту..."
+                placeholder="Задайте вопрос по ремонту"
                 aria-label="Сообщение ассистенту"
-                className="h-10 flex-1 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] px-3 text-[13px] text-[#efece6] placeholder:text-[#7d776c] focus:border-[#e5852d] focus:outline-none"
+                className="h-10 flex-1 rounded-lg border border-[rgba(20,23,28,0.14)] bg-[#f3f4f6] px-3 text-[13px] text-[#14171c] placeholder:text-[#6c7483] focus:border-[#c43129] focus:bg-white focus:outline-none"
               />
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 type="submit"
                 disabled={loading || !input.trim()}
                 aria-label="Отправить вопрос"
-                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#e5852d] text-[#111110] transition-colors hover:bg-[#f0953e] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-[#c43129] text-white transition-colors hover:bg-[#a82620] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Send className="h-4 w-4" strokeWidth={1.7} />
               </motion.button>
@@ -435,12 +447,9 @@ export function AIAssistantWidget() {
           type="button"
           data-testid="ai-assistant-toggle"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-[rgba(229,133,45,0.45)] bg-[#1d1c19] px-4 text-[14px] font-medium text-[#efece6] shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors duration-150 hover:border-[#e5852d] hover:bg-[#262420]"
+          className="flex h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-[rgba(20,23,28,0.14)] bg-[#14171c] px-4 text-[14px] font-medium text-white shadow-[0_10px_28px_rgba(20,23,28,0.22)] transition-colors duration-150 hover:bg-[#272c35]"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="h-2 w-2 rounded-full bg-[#4cc38a]" />
-          </span>
-          <MessageSquare className="h-4 w-4 text-[#e5852d]" strokeWidth={1.6} />
+          <MessageSquare className="h-4 w-4 text-[#c43129]" strokeWidth={1.7} />
           <span>{isOpen ? "Свернуть чат" : "AI-мастер"}</span>
         </motion.button>
       </div>

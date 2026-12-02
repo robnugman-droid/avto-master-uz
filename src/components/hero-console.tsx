@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Activity, Cpu, Gauge, BatteryCharging, ArrowUpRight } from "lucide-react";
+import { Activity, Cpu, Gauge, BatteryCharging } from "lucide-react";
 import { formatUZS } from "@/lib/formatters";
 import { WORKSHOP_EASE } from "./motion-primitives";
 
@@ -27,32 +27,32 @@ interface BaySpec {
 const BAY_SPECS: BaySpec[] = [
   {
     id: "engine",
-    bayNumber: "Пост 01",
+    bayNumber: "Пост 1",
     label: "Двигатель и ГРМ",
-    shortTitle: "ДВС и трансмиссия",
-    status: "Свободен сегодня в 15:30",
-    vehicleExample: "Kia K5 2.5 GDI · 78 400 км",
+    shortTitle: "Диагностика ДВС и трансмиссии",
+    status: "Окно сегодня в 15:30",
+    vehicleExample: "Kia K5 2.5 GDI, пробег 78 400 км",
     priceFrom: 180000,
     duration: "35–90 мин",
     metrics: [
       { label: "Компрессия цилиндров", value: "12.4 бар", loadPercent: 86 },
       { label: "Коррекция топлива LTFT", value: "+1.2 %", loadPercent: 72 },
-      { label: "Давление масла (ХХ)", value: "2.1 бар", loadPercent: 80 },
+      { label: "Давление масла на холостом ходу", value: "2.1 бар", loadPercent: 80 },
     ],
     checklist: [
-      "Эндоскопия стенок цилиндров HD-зондом",
+      "Эндоскопия стенок цилиндров",
       "Проверка меток ГРМ и давления топливной рампы",
-      "Смета в сумах фиксируется до разборки",
+      "Смета в сумах фиксируется до начала работ",
     ],
     icon: "engine",
   },
   {
     id: "suspension",
-    bayNumber: "Пост 02",
+    bayNumber: "Пост 2",
     label: "Ходовая и Hunter 3D",
-    shortTitle: "Геометрия и тормоза",
+    shortTitle: "Геометрия колёс и тормозная система",
     status: "Свободен через 20 мин",
-    vehicleExample: "Chevrolet Tracker · 54 100 км",
+    vehicleExample: "Chevrolet Tracker, пробег 54 100 км",
     priceFrom: 220000,
     duration: "45 мин",
     metrics: [
@@ -61,7 +61,7 @@ const BAY_SPECS: BaySpec[] = [
       { label: "Эффективность амортизаторов", value: "84 %", loadPercent: 84 },
     ],
     checklist: [
-      "3D калибровка углов установки колёс на стенде Hunter",
+      "Калибровка углов на 3D-стенде Hunter",
       "Дефектовка сайлентблоков, шаровых и рулевых тяг",
       "Проточка тормозных дисков без снятия ступицы",
     ],
@@ -69,11 +69,11 @@ const BAY_SPECS: BaySpec[] = [
   },
   {
     id: "hybrid",
-    bayNumber: "Пост 03",
+    bayNumber: "Пост 3",
     label: "Гибриды и ВВБ",
-    shortTitle: "BYD · Toyota · Li Auto",
+    shortTitle: "Обслуживание BYD, Toyota и Li Auto",
     status: "Запись на сегодня открыта",
-    vehicleExample: "BYD Song Plus DM-i · 41 200 км",
+    vehicleExample: "BYD Song Plus DM-i, пробег 41 200 км",
     priceFrom: 260000,
     duration: "40 мин",
     metrics: [
@@ -82,19 +82,19 @@ const BAY_SPECS: BaySpec[] = [
       { label: "Температура инвертора", value: "38 °C", loadPercent: 62 },
     ],
     checklist: [
-      "Поэлементная проверка ячеек высоковольтной батареи",
+      "Поэлементная проверка высоковольтной батареи",
       "Диагностика теплового насоса и контура охлаждения",
-      "Обслуживание редукторов и замена масла DM-i / E-CVT",
+      "Замена масла редукторов DM-i и E-CVT",
     ],
     icon: "hybrid",
   },
   {
     id: "electric",
-    bayNumber: "Пост 04",
+    bayNumber: "Пост 4",
     label: "Автоэлектрика",
-    shortTitle: "CAN-шина и ЭБУ",
+    shortTitle: "Шина CAN и электрооборудование",
     status: "Мастер на месте",
-    vehicleExample: "Hyundai Tucson · 91 000 км",
+    vehicleExample: "Hyundai Tucson, пробег 91 000 км",
     priceFrom: 250000,
     duration: "60 мин",
     metrics: [
@@ -103,9 +103,9 @@ const BAY_SPECS: BaySpec[] = [
       { label: "Активных ошибок CAN", value: "0 DTC", loadPercent: 100 },
     ],
     checklist: [
-      "Осциллографическая проверка датчиков коленвала и CAN",
-      "Тепловизионный поиск утечек и окисления разъёмов",
-      "Заправка и тест герметичности автокондиционера",
+      "Осциллография датчиков коленвала и линий CAN",
+      "Тепловизионный поиск утечек тока",
+      "Заправка и проверка герметичности кондиционера",
     ],
     icon: "electric",
   },
@@ -133,21 +133,16 @@ export function HeroConsole({
   const activeBay = BAY_SPECS.find((b) => b.id === activeId) ?? BAY_SPECS[0];
 
   return (
-    <div className="rounded-2xl border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(239,236,230,0.08)] pb-4">
-        <div className="flex items-center gap-2.5">
-          <span className="inline-block h-2 w-2 rounded-full bg-[#4cc38a]" />
-          <span className="font-mono text-[12px] text-[#a8a296]">
-            Консоль постов диагностики
-          </span>
-        </div>
-        <span className="font-mono text-[12px] tabular-nums text-[#7d776c]">
-          OBD-II / CAN / Hunter 3D
+    <div className="rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white p-5 shadow-[0_6px_24px_rgba(20,23,28,0.05)] sm:p-6">
+      <div className="flex items-center justify-between border-b border-[rgba(20,23,28,0.08)] pb-4">
+        <span className="text-[13px] font-medium text-[#14171c]">
+          Карта приёмки постов
         </span>
+        <span className="text-[12px] text-[#6c7483]">{activeBay.bayNumber}</span>
       </div>
 
       {/* Selector tabs */}
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
         {BAY_SPECS.map((bay) => {
           const isActive = bay.id === activeBay.id;
           return (
@@ -155,28 +150,28 @@ export function HeroConsole({
               key={bay.id}
               type="button"
               onClick={() => setActiveId(bay.id)}
-              className={`relative cursor-pointer rounded-xl px-3 py-2.5 text-left transition-colors duration-150 ${
+              className={`relative cursor-pointer rounded-lg px-3 py-2.5 text-left transition-colors duration-150 ${
                 isActive
-                  ? "text-[#efece6]"
-                  : "bg-[#161614]/70 text-[#a8a296] hover:bg-[#262420]/70 hover:text-[#efece6]"
+                  ? "text-[#14171c]"
+                  : "bg-[#f3f4f6] text-[#48505e] hover:bg-[#e8ebef] hover:text-[#14171c]"
               }`}
             >
               {isActive && (
                 <motion.span
                   layoutId="hero-bay-pill"
-                  transition={{ duration: 0.24, ease: WORKSHOP_EASE }}
-                  className="absolute inset-0 rounded-xl border border-[rgba(229,133,45,0.45)] bg-[#262420]"
+                  transition={{ duration: 0.22, ease: WORKSHOP_EASE }}
+                  className="absolute inset-0 rounded-lg border border-[#c43129] bg-white"
                 />
               )}
-              <span className="relative z-10 flex items-center gap-2">
-                <span className={isActive ? "text-[#e5852d]" : "text-[#7d776c]"}>
+              <span className="relative z-10 flex items-center gap-1.5">
+                <span className={isActive ? "text-[#c43129]" : "text-[#6c7483]"}>
                   {renderIcon(bay.icon)}
                 </span>
-                <span className="font-mono text-[11px] text-[#7d776c]">
+                <span className="text-[12px] text-[#6c7483]">
                   {bay.bayNumber}
                 </span>
               </span>
-              <span className="relative z-10 mt-1.5 block text-[13px] font-medium leading-snug">
+              <span className="relative z-10 mt-1 block text-[13px] font-medium leading-snug">
                 {bay.label}
               </span>
             </button>
@@ -191,29 +186,27 @@ export function HeroConsole({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.22, ease: WORKSHOP_EASE }}
+          transition={{ duration: 0.2, ease: WORKSHOP_EASE }}
           className="mt-5 space-y-5"
         >
-          <div className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#111110] p-4">
+          <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl bg-[#f3f4f6] p-4">
             <div>
-              <div className="font-mono text-[12px] text-[#7d776c]">
+              <div className="text-[12px] text-[#6c7483]">
                 {activeBay.vehicleExample}
               </div>
-              <div className="mt-1 text-[16px] font-medium text-[#efece6]">
+              <div className="mt-1 text-[16px] font-medium text-[#14171c]">
                 {activeBay.shortTitle}
               </div>
-              <div className="mt-1 text-[12px] text-[#4cc38a]">
+              <div className="mt-1 text-[13px] text-[#15803d]">
                 {activeBay.status}
               </div>
             </div>
             <div className="text-right">
-              <div className="font-mono text-[12px] text-[#7d776c]">
-                Проверка от
-              </div>
-              <div className="mt-0.5 font-mono text-[22px] font-medium tabular-nums text-[#e5852d]">
+              <div className="text-[12px] text-[#6c7483]">Проверка от</div>
+              <div className="mt-0.5 text-[22px] font-semibold tabular-nums text-[#14171c]">
                 {formatUZS(activeBay.priceFrom)}
               </div>
-              <div className="font-mono text-[12px] text-[#a8a296]">
+              <div className="text-[12px] text-[#48505e]">
                 {activeBay.duration}
               </div>
             </div>
@@ -223,30 +216,30 @@ export function HeroConsole({
             {activeBay.metrics.map((metric) => (
               <div key={metric.label} className="space-y-1.5">
                 <div className="flex items-center justify-between text-[13px]">
-                  <span className="text-[#a8a296]">{metric.label}</span>
-                  <span className="font-mono tabular-nums text-[#efece6]">
+                  <span className="text-[#48505e]">{metric.label}</span>
+                  <span className="font-medium tabular-nums text-[#14171c]">
                     {metric.value}
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#262420]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e8ebef]">
                   <motion.div
                     initial={{ width: 0 }}
                     animate={{ width: `${metric.loadPercent}%` }}
-                    transition={{ duration: 0.45, ease: WORKSHOP_EASE }}
-                    className="h-full rounded-full bg-[#e5852d]"
+                    transition={{ duration: 0.4, ease: WORKSHOP_EASE }}
+                    className="h-full rounded-full bg-[#c43129]"
                   />
                 </div>
               </div>
             ))}
           </div>
 
-          <ul className="space-y-2 border-t border-[rgba(239,236,230,0.08)] pt-4">
+          <ul className="space-y-1.5 border-t border-[rgba(20,23,28,0.08)] pt-4">
             {activeBay.checklist.map((point) => (
               <li
                 key={point}
-                className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#a8a296]"
+                className="flex items-start gap-2.5 text-[13px] leading-relaxed text-[#48505e]"
               >
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#e5852d]" />
+                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#c43129]" />
                 <span>{point}</span>
               </li>
             ))}
@@ -255,10 +248,9 @@ export function HeroConsole({
           <button
             type="button"
             onClick={() => onSelectService(activeBay.label)}
-            className="flex h-10 w-full cursor-pointer items-center justify-between rounded-xl border border-[rgba(239,236,230,0.12)] bg-[#262420] px-4 text-[13px] font-medium text-[#efece6] transition-colors duration-150 hover:border-[#e5852d]/60 hover:bg-[#2c2924]"
+            className="flex h-10 w-full cursor-pointer items-center justify-center rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-4 text-[13px] font-medium text-[#14171c] transition-colors duration-150 hover:border-[#14171c] hover:bg-[#f3f4f6]"
           >
-            <span>Записаться на {activeBay.bayNumber.toLowerCase()}</span>
-            <ArrowUpRight className="h-4 w-4 text-[#e5852d]" strokeWidth={1.5} />
+            Выбрать {activeBay.bayNumber.toLowerCase()} для записи
           </button>
         </motion.div>
       </AnimatePresence>

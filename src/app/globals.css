@@ -1,27 +1,25 @@
 @import "tailwindcss";
 
 :root {
-  --bg-deepest: #111110;
-  --bg-page: #161614;
-  --bg-card: #1d1c19;
-  --bg-raised: #262420;
-  --border-hairline: rgba(239, 236, 230, 0.09);
-  --border-strong: rgba(239, 236, 230, 0.16);
-  --text-primary: #efece6;
-  --text-secondary: #a8a296;
-  --text-muted: #7d776c;
-  --accent: #e5852d;
-  --accent-hover: #f0953e;
-  --accent-ink: #111110;
-  --positive: #4cc38a;
-  --negative: #e5484d;
+  --bg-page: #f3f4f6;
+  --bg-surface: #ffffff;
+  --bg-recessed: #e8ebef;
+  --bg-ink: #14171c;
+  --border-hairline: rgba(20, 23, 28, 0.1);
+  --border-strong: rgba(20, 23, 28, 0.18);
+  --text-primary: #14171c;
+  --text-secondary: #48505e;
+  --text-muted: #6c7483;
+  --accent: #c43129;
+  --accent-hover: #a82620;
+  --positive: #15803d;
+  --negative: #b91c1c;
 }
 
 @theme inline {
   --color-background: var(--bg-page);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
+  --font-sans: var(--font-golos);
 }
 
 html {
@@ -31,7 +29,7 @@ html {
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
-  font-family: var(--font-plex-sans), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-golos), system-ui, -apple-system, sans-serif;
   text-rendering: optimizeLegibility;
 }
 
@@ -39,21 +37,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Custom thin scrollbar for workshop panels */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-deepest);
+  background: var(--bg-page);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(239, 236, 230, 0.16);
+  background: rgba(20, 23, 28, 0.18);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(239, 236, 230, 0.28);
+  background: rgba(20, 23, 28, 0.32);
 }

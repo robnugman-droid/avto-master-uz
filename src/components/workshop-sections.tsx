@@ -2,15 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  CheckCircle2,
-  Shield,
-  Wrench,
-  Clock,
-  FileCheck2,
-  Send,
-  AlertCircle,
-} from "lucide-react";
+import { CheckCircle2, AlertCircle } from "lucide-react";
 import type { PromoContent, ContactsContent, ServiceItem } from "@/lib/types";
 import {
   formatUZS,
@@ -19,34 +11,26 @@ import {
 } from "@/lib/formatters";
 import { RevealBlock, WORKSHOP_EASE } from "./motion-primitives";
 
-const EQUIPMENT_LIST = [
+const WORKSHOP_STANDARDS = [
   {
-    code: "01",
     title: "Стенд Hunter HawkEye Elite 3D",
     detail:
       "Точность измерения углов колёс до 0.01° без контакта с диском — подходит для низкопрофильной резины и кроссоверов.",
-    icon: Wrench,
   },
   {
-    code: "02",
     title: "Дилерские сканеры Bosch KTS и Launch X431",
     detail:
       "Чтение заводских протоколов Chevrolet, Kia, Hyundai, Toyota, BYD и Li Auto, калибровка радаров и блоков ЭБУ.",
-    icon: FileCheck2,
   },
   {
-    code: "03",
     title: "Гарантия на работы 12 месяцев",
     detail:
-      "Фиксируем выполненные операции в заказ-наряде и привязываем к VIN автомобиля, без устных обещаний.",
-    icon: Shield,
+      "Фиксируем выполненные операции в заказ-наряде с привязкой к VIN автомобиля.",
   },
   {
-    code: "04",
-    title: "Выдача в согласованное время",
+    title: "Согласование сметы до разборки",
     detail:
-      "Если требуется дополнительный узел, мастер звонит с фото и стоимостью в сумах до начала замены.",
-    icon: Clock,
+      "Если при осмотре найден изношенный узел, мастер звонит с фото и стоимостью в сумах до замены детали.",
   },
 ];
 
@@ -54,42 +38,31 @@ export function EquipmentSection() {
   return (
     <section
       id="equipment"
-      className="border-y border-[rgba(239,236,230,0.08)] bg-[#111110]/70 py-20"
+      className="border-y border-[rgba(20,23,28,0.09)] bg-white py-20"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <RevealBlock className="max-w-xl">
-          <p className="text-[13px] text-[#e5852d]">Оснащение и регламент</p>
-          <h2 className="mt-2 text-[28px] font-medium tracking-tight text-[#efece6] sm:text-[34px]">
-            Почему смету и сроки можно проверить заранее
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.9fr_1.3fr] lg:gap-16">
+        <RevealBlock className="lg:sticky lg:top-24 lg:self-start">
+          <h2 className="text-[28px] font-semibold tracking-tight text-[#14171c] sm:text-[34px]">
+            Оборудование и регламент приёмки
           </h2>
+          <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[#48505e]">
+            Каждый пост оснащён калиброванным измерительным инструментом. Мы не
+            называем примерную цену по телефону как окончательную — сперва
+            фиксируем фактическое состояние узлов и показываем расчёт в сумах.
+          </p>
         </RevealBlock>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {EQUIPMENT_LIST.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <RevealBlock
-                key={item.code}
-                delay={idx * 0.05}
-                className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-6"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#262420] text-[#e5852d]">
-                    <Icon className="h-4 w-4" strokeWidth={1.5} />
-                  </span>
-                  <span className="font-mono text-[12px] text-[#7d776c]">
-                    Стандарт {item.code}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-[18px] font-medium text-[#efece6]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-[14px] leading-relaxed text-[#a8a296]">
-                  {item.detail}
-                </p>
-              </RevealBlock>
-            );
-          })}
+        <div className="divide-y divide-[rgba(20,23,28,0.09)] border-y border-[rgba(20,23,28,0.09)]">
+          {WORKSHOP_STANDARDS.map((item) => (
+            <div key={item.title} className="py-6 first:pt-5 last:pb-5">
+              <h3 className="text-[17px] font-medium text-[#14171c]">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 max-w-xl text-[14px] leading-relaxed text-[#48505e]">
+                {item.detail}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>
@@ -107,37 +80,37 @@ export function PromoSection({
 
   return (
     <section id="promo" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <RevealBlock className="rounded-2xl border border-[rgba(229,133,45,0.28)] bg-[#1d1c19] p-6 sm:p-10">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <RevealBlock className="overflow-hidden rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white">
+        <div className="grid items-center gap-8 border-l-4 border-[#c43129] p-6 sm:p-10 lg:grid-cols-[1.45fr_1fr]">
           <div>
-            <span className="inline-block rounded-md border border-[rgba(229,133,45,0.3)] bg-[#262420] px-2.5 py-1 font-mono text-[12px] text-[#e5852d]">
+            <span className="text-[13px] font-medium text-[#c43129]">
               {promo.badgeText}
             </span>
-            <h2 className="mt-4 text-[26px] font-medium leading-tight tracking-tight text-[#efece6] sm:text-[32px]">
+            <h2 className="mt-2 text-[26px] font-semibold leading-tight tracking-tight text-[#14171c] sm:text-[30px]">
               {promo.title}
             </h2>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#a8a296]">
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-[#48505e]">
               {promo.description}
             </p>
           </div>
 
-          <div className="rounded-xl border border-[rgba(239,236,230,0.09)] bg-[#111110] p-6">
-            <div className="font-mono text-[12px] text-[#7d776c]">
-              Фиксированная цена комплекса
+          <div className="rounded-xl bg-[#f3f4f6] p-6">
+            <div className="text-[13px] text-[#48505e]">
+              Фиксированная стоимость комплекса
             </div>
             <div className="mt-2 flex items-baseline gap-3">
-              <span className="font-mono text-[30px] font-medium tabular-nums text-[#efece6]">
+              <span className="text-[30px] font-semibold tabular-nums text-[#14171c]">
                 {formatUZS(promo.priceUzs)}
               </span>
               {promo.oldPriceUzs > promo.priceUzs && (
-                <span className="font-mono text-[15px] tabular-nums text-[#7d776c] line-through">
+                <span className="text-[15px] tabular-nums text-[#6c7483] line-through">
                   {formatUZS(promo.oldPriceUzs)}
                 </span>
               )}
             </div>
             {savings > 0 && (
-              <div className="mt-1 font-mono text-[13px] text-[#4cc38a]">
-                Экономия {formatUZS(savings)}
+              <div className="mt-1 text-[13px] font-medium text-[#15803d]">
+                Выгода {formatUZS(savings)}
               </div>
             )}
 
@@ -145,7 +118,7 @@ export function PromoSection({
               whileTap={{ scale: 0.98 }}
               type="button"
               onClick={() => onSelectPromo(promo.badgeText)}
-              className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#e5852d] px-5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#f0953e]"
+              className="mt-6 flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#c43129] px-5 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#a82620]"
             >
               Забронировать диагностику
             </motion.button>
@@ -211,7 +184,7 @@ export function BookingFeedbackSection({
     }
 
     if (!isValidUzPhone(phone)) {
-      setError("Введите корректный номер Узбекистана в формате +998 (XX) XXX-XX-XX");
+      setError("Введите номер Узбекистана в формате +998 (XX) XXX-XX-XX");
       return;
     }
 
@@ -246,19 +219,11 @@ export function BookingFeedbackSection({
       setCarModel("");
       setMessage("");
     } catch (err) {
-      // Fallback for purely visual step if API isn't mounted yet
-      if (
-        err instanceof TypeError ||
-        (err instanceof Error && err.message.includes("Failed to fetch"))
-      ) {
-        setSubmittedRecord({ id: Date.now(), telegramSent: false });
-      } else {
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Ошибка при отправке заявки, попробуйте снова"
-        );
-      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Ошибка при отправке заявки, попробуйте снова"
+      );
     } finally {
       setSubmitting(false);
     }
@@ -266,43 +231,43 @@ export function BookingFeedbackSection({
 
   return (
     <section id="booking" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
-      <div className="grid gap-8 rounded-2xl border border-[rgba(239,236,230,0.09)] bg-[#1d1c19] p-6 sm:p-10 lg:grid-cols-[1fr_1.15fr]">
+      <div className="grid gap-10 rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white p-6 sm:p-10 lg:grid-cols-[0.95fr_1.15fr]">
         <div className="flex flex-col justify-between gap-6">
           <div>
-            <p className="text-[13px] text-[#e5852d]">Обратная связь и запись</p>
-            <h2 className="mt-2 text-[28px] font-medium tracking-tight text-[#efece6] sm:text-[32px]">
-              Оставьте заявку на удобное время
+            <h2 className="text-[28px] font-semibold tracking-tight text-[#14171c] sm:text-[32px]">
+              Запись на сервис
             </h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-[#a8a296]">
-              Заявка сразу попадает в панель мастера и отправляется в наш
-              Telegram-бот — перезвоним в течение 10 минут и зафиксируем пост.
+            <p className="mt-2.5 text-[15px] leading-relaxed text-[#48505e]">
+              Заявка сразу попадает в журнал мастера и отправляется в наш
+              Telegram-бот — перезвоним в течение 10 минут и закрепим удобное
+              время.
             </p>
           </div>
 
-          <div className="space-y-3 rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#111110] p-5">
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[#7d776c]">Адрес сервиса</span>
-              <span className="text-right text-[#efece6]">{contacts.address}</span>
+          <dl className="divide-y divide-[rgba(20,23,28,0.08)] rounded-xl bg-[#f3f4f6] px-5 py-2 text-[13px]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6c7483]">Адрес</dt>
+              <dd className="text-right font-medium text-[#14171c]">
+                {contacts.address}
+              </dd>
             </div>
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[#7d776c]">Телефон приёмки</span>
-              <span className="font-mono tabular-nums text-[#efece6]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6c7483]">Телефон приёмки</dt>
+              <dd className="font-medium tabular-nums text-[#14171c]">
                 {contacts.phonePrimary}
-              </span>
+              </dd>
             </div>
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[#7d776c]">Городской номер</span>
-              <span className="font-mono tabular-nums text-[#a8a296]">
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6c7483]">Городской номер</dt>
+              <dd className="tabular-nums text-[#48505e]">
                 {contacts.phoneSecondary}
-              </span>
+              </dd>
             </div>
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-[#7d776c]">Режим работы</span>
-              <span className="font-mono text-[#a8a296]">
-                {contacts.workHours}
-              </span>
+            <div className="flex items-center justify-between gap-4 py-3">
+              <dt className="text-[#6c7483]">График работы</dt>
+              <dd className="text-[#48505e]">{contacts.workHours}</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -310,7 +275,7 @@ export function BookingFeedbackSection({
             <div>
               <label
                 htmlFor="booking-name"
-                className="mb-1.5 block text-[13px] text-[#a8a296]"
+                className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
               >
                 Ваше имя
               </label>
@@ -321,17 +286,17 @@ export function BookingFeedbackSection({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Например, Тимур"
-                className="h-11 w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3.5 text-[14px] text-[#efece6] placeholder:text-[#7d776c] focus:border-[#e5852d] focus:outline-none"
+                placeholder="Тимур"
+                className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] text-[#14171c] placeholder:text-[#6c7483] focus:border-[#c43129] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="booking-phone"
-                className="mb-1.5 block text-[13px] text-[#a8a296]"
+                className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
               >
-                Телефон (Узбекистан)
+                Телефон
               </label>
               <input
                 id="booking-phone"
@@ -341,7 +306,7 @@ export function BookingFeedbackSection({
                 value={phone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
                 placeholder="+998 (90) 123-45-67"
-                className="h-11 w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3.5 font-mono text-[14px] tabular-nums text-[#efece6] placeholder:text-[#7d776c] focus:border-[#e5852d] focus:outline-none"
+                className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] tabular-nums text-[#14171c] placeholder:text-[#6c7483] focus:border-[#c43129] focus:outline-none"
               />
             </div>
           </div>
@@ -350,9 +315,9 @@ export function BookingFeedbackSection({
             <div>
               <label
                 htmlFor="booking-car"
-                className="mb-1.5 block text-[13px] text-[#a8a296]"
+                className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
               >
-                Марка и модель авто
+                Марка и модель автомобиля
               </label>
               <input
                 id="booking-car"
@@ -360,26 +325,26 @@ export function BookingFeedbackSection({
                 type="text"
                 value={carModel}
                 onChange={(e) => setCarModel(e.target.value)}
-                placeholder="Chevrolet Malibu 2 / BYD Song"
-                className="h-11 w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3.5 text-[14px] text-[#efece6] placeholder:text-[#7d776c] focus:border-[#e5852d] focus:outline-none"
+                placeholder="Chevrolet Malibu 2 или BYD Song"
+                className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] text-[#14171c] placeholder:text-[#6c7483] focus:border-[#c43129] focus:outline-none"
               />
             </div>
 
             <div>
               <label
                 htmlFor="booking-service"
-                className="mb-1.5 block text-[13px] text-[#a8a296]"
+                className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
               >
-                Интересующая услуга
+                Услуга
               </label>
               <select
                 id="booking-service"
                 name="service_interest"
                 value={serviceInterest}
                 onChange={(e) => setServiceInterest(e.target.value)}
-                className="h-11 w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3 text-[14px] text-[#efece6] focus:border-[#e5852d] focus:outline-none"
+                className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px] text-[#14171c] focus:border-[#c43129] focus:outline-none"
               >
-                <option value="">Выбрать позже с мастером</option>
+                <option value="">Выбрать с мастером на месте</option>
                 <option value="Сезонный пакет">
                   Комплексная проверка ({formatUZS(290000)})
                 </option>
@@ -395,9 +360,9 @@ export function BookingFeedbackSection({
           <div>
             <label
               htmlFor="booking-message"
-              className="mb-1.5 block text-[13px] text-[#a8a296]"
+              className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
             >
-              Опишите задачу или симптомы
+              Комментарий
             </label>
             <textarea
               id="booking-message"
@@ -405,8 +370,8 @@ export function BookingFeedbackSection({
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Стук при повороте руля, нужно плановое ТО или диагностика"
-              className="w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3.5 py-2.5 text-[14px] text-[#efece6] placeholder:text-[#7d776c] focus:border-[#e5852d] focus:outline-none"
+              placeholder="Опишите задачу или симптомы"
+              className="w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 py-2.5 text-[14px] text-[#14171c] placeholder:text-[#6c7483] focus:border-[#c43129] focus:outline-none"
             />
           </div>
 
@@ -416,10 +381,10 @@ export function BookingFeedbackSection({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: WORKSHOP_EASE }}
-                className="flex items-center gap-2 rounded-lg border border-[#e5484d]/40 bg-[#e5484d]/10 px-3.5 py-2.5 text-[13px] text-[#efece6]"
+                transition={{ duration: 0.18, ease: WORKSHOP_EASE }}
+                className="flex items-center gap-2 rounded-lg border border-[#b91c1c]/30 bg-[#b91c1c]/5 px-3.5 py-2.5 text-[13px] text-[#b91c1c]"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 text-[#e5484d]" strokeWidth={1.5} />
+                <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.5} />
                 <span>{error}</span>
               </motion.div>
             )}
@@ -429,18 +394,18 @@ export function BookingFeedbackSection({
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.2, ease: WORKSHOP_EASE }}
-                className="flex items-start gap-2.5 rounded-lg border border-[#4cc38a]/35 bg-[#4cc38a]/10 px-3.5 py-3 text-[13px] text-[#efece6]"
+                transition={{ duration: 0.18, ease: WORKSHOP_EASE }}
+                className="flex items-start gap-2.5 rounded-lg border border-[#15803d]/30 bg-[#15803d]/5 px-3.5 py-3 text-[13px] text-[#14171c]"
               >
                 <CheckCircle2
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#4cc38a]"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]"
                   strokeWidth={1.5}
                 />
                 <div>
                   <div className="font-medium">
                     Заявка #{submittedRecord.id} принята
                   </div>
-                  <div className="mt-0.5 text-[#a8a296]">
+                  <div className="mt-0.5 text-[#48505e]">
                     Сохранена в журнале сервиса
                     {submittedRecord.telegramSent
                       ? " и отправлена мастеру в Telegram-бот."
@@ -455,9 +420,8 @@ export function BookingFeedbackSection({
             whileTap={{ scale: 0.985 }}
             type="submit"
             disabled={submitting}
-            className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#e5852d] px-5 text-[14px] font-medium text-[#111110] transition-colors duration-150 hover:bg-[#f0953e] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 w-full cursor-pointer items-center justify-center rounded-lg bg-[#14171c] px-5 text-[14px] font-medium text-white transition-colors duration-150 hover:bg-[#272c35] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            <Send className="h-4 w-4" strokeWidth={1.6} />
             {submitting ? "Отправляем заявку..." : "Отправить заявку мастеру"}
           </motion.button>
         </form>

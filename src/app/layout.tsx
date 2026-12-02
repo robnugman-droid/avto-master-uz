@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Golos_Text } from "next/font/google";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
-  variable: "--font-plex-sans",
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  variable: "--font-plex-mono",
+const golos = Golos_Text({
+  variable: "--font-golos",
   subsets: ["latin", "cyrillic"],
   weight: ["400", "500", "600"],
   display: "swap",
@@ -19,13 +12,13 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "AVTOMASTER PRO — Автосервис и диагностика в Ташкенте",
   description:
-    "Компьютерная диагностика, ТО, ремонт двигателя, ходовой и гибридов в Ташкенте. Честный прайс в сумах и AI-консультант 24/7.",
+    "Компьютерная диагностика, ТО, ремонт двигателя, ходовой и гибридов в Ташкенте. Честный прайс в сумах и AI-консультант.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#161614",
+  themeColor: "#f3f4f6",
 };
 
 export default function RootLayout({
@@ -34,11 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ru"
-      className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col bg-[#161614] text-[#efece6] selection:bg-[#e5852d]/30 selection:text-[#efece6]">
+    <html lang="ru" className={`${golos.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#f3f4f6] text-[#14171c] selection:bg-[#c43129]/15 selection:text-[#14171c]">
         {children}
       </body>
     </html>

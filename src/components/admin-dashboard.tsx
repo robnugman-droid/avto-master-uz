@@ -64,7 +64,6 @@ export function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<AdminTab>("content");
   const [notice, setNotice] = useState<string | null>(null);
 
-  // State
   const [content, setContent] = useState<SiteContentData>(DEFAULT_SITE_CONTENT);
   const [services, setServices] = useState<ServiceItem[]>(DEFAULT_SERVICES);
   const [qaEntries, setQaEntries] = useState<QAEntry[]>(DEFAULT_QA_ENTRIES);
@@ -74,7 +73,6 @@ export function AdminDashboard() {
   );
   const [aiProvider, setAiProvider] = useState<AIProvider>("gemini");
 
-  // Service form state
   const [newService, setNewService] = useState({
     category: "ТО и масла",
     title: "",
@@ -88,7 +86,6 @@ export function AdminDashboard() {
     null
   );
 
-  // Q&A form state
   const [qaSearch, setQaSearch] = useState("");
   const [newQa, setNewQa] = useState({
     question: "",
@@ -103,7 +100,6 @@ export function AdminDashboard() {
     is_active: boolean;
   } | null>(null);
 
-  // Chat message editing
   const [editingMsgId, setEditingMsgId] = useState<number | null>(null);
   const [editingMsgText, setEditingMsgText] = useState("");
 
@@ -146,7 +142,7 @@ export function AdminDashboard() {
         }
       }
     } catch {
-      // Visual-stage fallback uses seed state
+      // Fallback uses seed state
     }
   };
 
@@ -159,9 +155,7 @@ export function AdminDashboard() {
           void loadAllAdminData();
         }
       })
-      .catch(() => {
-        // API not mounted in Step 2 visual mode yet
-      })
+      .catch(() => null)
       .finally(() => setCheckingAuth(false));
   }, []);
 
@@ -175,16 +169,6 @@ export function AdminDashboard() {
         body: JSON.stringify({ password }),
       });
 
-      if (res.status === 404) {
-        // Visual stage fallback before backend APIs are added in Step 3
-        if (password === "avtomaster-admin-2026" || password === "admin") {
-          setAuthenticated(true);
-          return;
-        }
-        setAuthError("Неверный пароль администратора");
-        return;
-      }
-
       const data = await res.json();
       if (!res.ok) {
         setAuthError(data.error || "Неверный пароль");
@@ -193,11 +177,7 @@ export function AdminDashboard() {
       setAuthenticated(true);
       await loadAllAdminData();
     } catch {
-      if (password === "avtomaster-admin-2026" || password === "admin") {
-        setAuthenticated(true);
-      } else {
-        setAuthError("Ошибка входа");
-      }
+      setAuthError("Ошибка входа");
     }
   };
 
@@ -207,7 +187,6 @@ export function AdminDashboard() {
     setPassword("");
   };
 
-  // --- Content handlers ---
   const saveContent = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -216,37 +195,24 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-      if (!res.ok && res.status !== 404) throw new Error("Save failed");
+      if (!res.ok) throw new Error("Save failed");
       showToast("Контент сайта обновлён");
     } catch {
-      showToast("Контент сохранён локально");
+      showToast("Не удалось сохранить контент");
     }
   };
 
-  // --- Service handlers ---
   const addService = async (e: FormEvent) => {
     e.preventDefault();
     if (!newService.title.trim()) return;
-    try {
-      const res = await fetch("/api/admin/services", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newService),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setServices((prev) => [...prev, data.service]);
-      } else {
-        setServices((prev) => [
-          ...prev,
-          { ...newService, id: Date.now(), sort_order: prev.length + 1 },
-        ]);
-      }
-    } catch {
-      setServices((prev) => [
-        ...prev,
-        { ...newService, id: Date.now(), sort_order: prev.length + 1 },
-      ]);
+    const res = await fetch("/api/admin/services", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newService),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setServices((prev) => [...prev, data.service]);
     }
     setNewService({
       category: "ТО и масла",
@@ -265,15 +231,11 @@ export function AdminDashboard() {
       prev.map((s) => (s.id === editServiceDraft.id ? editServiceDraft : s))
     );
     setEditingServiceId(null);
-    try {
-      await fetch(`/api/admin/services/${editServiceDraft.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editServiceDraft),
-      });
-    } catch {
-      // ignore in visual stage
-    }
+    await fetch(`/api/admin/services/${editServiceDraft.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(editServiceDraft),
+    }).catch(() => null);
     setEditServiceDraft(null);
     showToast("Услуга обновлена");
   };
@@ -286,7 +248,6 @@ export function AdminDashboard() {
     showToast("Услуга удалена");
   };
 
-  // --- Q&A handlers ---
   const filteredQa = useMemo(() => {
     const q = qaSearch.trim().toLowerCase();
     if (!q) return qaEntries;
@@ -306,50 +267,18 @@ export function AdminDashboard() {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    try {
-      const res = await fetch("/api/admin/qa", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          question: newQa.question.trim(),
-          answer: newQa.answer.trim(),
-          keywords: kwArray,
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setQaEntries((prev) => [data.entry, ...prev]);
-      } else {
-        setQaEntries((prev) => [
-          {
-            id: Date.now(),
-            question: newQa.question.trim(),
-            answer: newQa.answer.trim(),
-            keywords: kwArray,
-            source: "admin",
-            model: null,
-            is_active: true,
-            created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString(),
-          },
-          ...prev,
-        ]);
-      }
-    } catch {
-      setQaEntries((prev) => [
-        {
-          id: Date.now(),
-          question: newQa.question.trim(),
-          answer: newQa.answer.trim(),
-          keywords: kwArray,
-          source: "admin",
-          model: null,
-          is_active: true,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        },
-        ...prev,
-      ]);
+    const res = await fetch("/api/admin/qa", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: newQa.question.trim(),
+        answer: newQa.answer.trim(),
+        keywords: kwArray,
+      }),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      setQaEntries((prev) => [data.entry, ...prev]);
     }
     setNewQa({ question: "", answer: "", keywords: "" });
     showToast("Вопрос и ответ добавлены в базу знаний");
@@ -399,7 +328,6 @@ export function AdminDashboard() {
     showToast("Запись базы знаний удалена");
   };
 
-  // --- Chat Messages handlers ---
   const saveAdminMessageEdit = async (id: number) => {
     const trimmed = editingMsgText.trim();
     if (!trimmed) return;
@@ -425,7 +353,6 @@ export function AdminDashboard() {
     showToast("Сообщение удалено");
   };
 
-  // --- Feedback handlers ---
   const updateFeedbackStatus = async (
     id: number,
     status: FeedbackSubmission["status"]
@@ -449,7 +376,6 @@ export function AdminDashboard() {
     showToast("Заявка удалена");
   };
 
-  // --- Settings handler ---
   const updateProvider = async (provider: AIProvider) => {
     setAiProvider(provider);
     await fetch("/api/admin/settings", {
@@ -466,7 +392,7 @@ export function AdminDashboard() {
 
   if (checkingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#161614] text-[#a8a296]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f3f4f6] text-[#48505e]">
         Проверка доступа...
       </div>
     );
@@ -475,31 +401,31 @@ export function AdminDashboard() {
   if (!authenticated) {
     return (
       <MotionProvider>
-        <div className="flex min-h-screen items-center justify-center bg-[#161614] px-4">
+        <div className="flex min-h-screen items-center justify-center bg-[#f3f4f6] px-4">
           <motion.form
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: WORKSHOP_EASE }}
+            transition={{ duration: 0.28, ease: WORKSHOP_EASE }}
             onSubmit={handleLogin}
-            className="w-full max-w-md rounded-2xl border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] p-6 sm:p-8"
+            className="w-full max-w-md rounded-2xl border border-[rgba(20,23,28,0.1)] bg-white p-6 shadow-[0_10px_30px_rgba(20,23,28,0.06)] sm:p-8"
           >
             <div className="flex items-center justify-between">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#262420] text-[#e5852d]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#14171c] text-white">
                 <Lock className="h-4 w-4" strokeWidth={1.6} />
               </div>
               <Link
                 href="/"
-                className="inline-flex items-center gap-1.5 text-[13px] text-[#a8a296] hover:text-[#efece6]"
+                className="inline-flex items-center gap-1.5 text-[13px] text-[#48505e] hover:text-[#14171c]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
                 На сайт
               </Link>
             </div>
 
-            <h1 className="mt-5 text-[22px] font-medium text-[#efece6]">
+            <h1 className="mt-5 text-[22px] font-semibold text-[#14171c]">
               Панель администратора
             </h1>
-            <p className="mt-1.5 text-[14px] text-[#a8a296]">
+            <p className="mt-1.5 text-[14px] text-[#48505e]">
               Управление контентом, ценами в сумах, базой знаний AI и заявками
               Telegram.
             </p>
@@ -508,7 +434,7 @@ export function AdminDashboard() {
               <div>
                 <label
                   htmlFor="admin-password"
-                  className="mb-1.5 block text-[13px] text-[#a8a296]"
+                  className="mb-1.5 block text-[13px] font-medium text-[#48505e]"
                 >
                   Пароль доступа
                 </label>
@@ -519,19 +445,19 @@ export function AdminDashboard() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Введите пароль"
-                  className="h-11 w-full rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-3.5 text-[14px] text-[#efece6] focus:border-[#e5852d] focus:outline-none"
+                  className="h-11 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3.5 text-[14px] text-[#14171c] focus:border-[#c43129] focus:outline-none"
                 />
               </div>
 
               {authError && (
-                <div className="rounded-lg border border-[#e5484d]/40 bg-[#e5484d]/10 px-3 py-2 text-[13px] text-[#efece6]">
+                <div className="rounded-lg border border-[#b91c1c]/30 bg-[#b91c1c]/5 px-3 py-2 text-[13px] text-[#b91c1c]">
                   {authError}
                 </div>
               )}
 
               <button
                 type="submit"
-                className="h-11 w-full cursor-pointer rounded-lg bg-[#e5852d] text-[14px] font-medium text-[#111110] transition-colors hover:bg-[#f0953e]"
+                className="h-11 w-full cursor-pointer rounded-lg bg-[#14171c] text-[14px] font-medium text-white transition-colors hover:bg-[#272c35]"
               >
                 Войти в панель
               </button>
@@ -544,17 +470,15 @@ export function AdminDashboard() {
 
   return (
     <MotionProvider>
-      <div className="flex min-h-screen bg-[#161614] text-[#efece6]">
+      <div className="flex min-h-screen bg-[#f3f4f6] text-[#14171c]">
         {/* Sidebar */}
-        <aside className="hidden w-64 shrink-0 flex-col border-r border-[rgba(239,236,230,0.08)] bg-[#111110] p-4 lg:flex">
-          <div className="flex items-center justify-between border-b border-[rgba(239,236,230,0.08)] pb-4">
-            <div>
-              <div className="text-[15px] font-medium text-[#efece6]">
-                {content.contacts.brandName}
-              </div>
-              <div className="mt-0.5 font-mono text-[11px] text-[#7d776c]">
-                Панель управления
-              </div>
+        <aside className="hidden w-64 shrink-0 flex-col border-r border-[rgba(20,23,28,0.09)] bg-white p-4 lg:flex">
+          <div className="border-b border-[rgba(20,23,28,0.08)] pb-4">
+            <div className="text-[15px] font-semibold text-[#14171c]">
+              {content.contacts.brandName}
+            </div>
+            <div className="mt-0.5 text-[12px] text-[#6c7483]">
+              Панель управления
             </div>
           </div>
 
@@ -569,19 +493,23 @@ export function AdminDashboard() {
                   onClick={() => setActiveTab(item.id)}
                   className={`flex h-9 cursor-pointer items-center gap-2.5 rounded-lg px-3 text-[13px] transition-colors duration-150 ${
                     active
-                      ? "bg-[#262420] text-[#efece6] border border-[rgba(239,236,230,0.1)]"
-                      : "text-[#a8a296] hover:bg-[#1d1c19] hover:text-[#efece6]"
+                      ? "bg-[#14171c] font-medium text-white"
+                      : "text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 ${
-                      active ? "text-[#e5852d]" : "text-[#7d776c]"
+                      active ? "text-[#c43129]" : "text-[#6c7483]"
                     }`}
                     strokeWidth={1.5}
                   />
                   <span>{item.label}</span>
                   {item.id === "feedback" && (
-                    <span className="ml-auto font-mono text-[11px] tabular-nums text-[#7d776c]">
+                    <span
+                      className={`ml-auto text-[12px] tabular-nums ${
+                        active ? "text-[#d1d5db]" : "text-[#6c7483]"
+                      }`}
+                    >
                       {feedbacks.filter((f) => f.status === "new").length}
                     </span>
                   )}
@@ -590,10 +518,10 @@ export function AdminDashboard() {
             })}
           </nav>
 
-          <div className="space-y-2 border-t border-[rgba(239,236,230,0.08)] pt-4">
+          <div className="space-y-1 border-t border-[rgba(20,23,28,0.08)] pt-4">
             <Link
               href="/"
-              className="flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-[#a8a296] hover:bg-[#1d1c19] hover:text-[#efece6]"
+              className="flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
               Открыть сайт
@@ -601,7 +529,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-[13px] text-[#a8a296] hover:bg-[#1d1c19] hover:text-[#e5484d]"
+              className="flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-[13px] text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.5} />
               Выйти
@@ -611,13 +539,10 @@ export function AdminDashboard() {
 
         {/* Main area */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Top bar */}
-          <header className="flex h-16 items-center justify-between border-b border-[rgba(239,236,230,0.08)] bg-[#161614] px-4 sm:px-8">
-            <div className="flex items-center gap-3">
-              <h1 className="text-[18px] font-medium text-[#efece6]">
-                {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
-              </h1>
-            </div>
+          <header className="flex h-16 items-center justify-between border-b border-[rgba(20,23,28,0.09)] bg-white px-4 sm:px-8">
+            <h1 className="text-[18px] font-semibold text-[#14171c]">
+              {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+            </h1>
 
             <div className="flex items-center gap-3">
               <AnimatePresence>
@@ -626,7 +551,7 @@ export function AdminDashboard() {
                     initial={{ opacity: 0, y: -4 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="rounded-lg border border-[#4cc38a]/40 bg-[#4cc38a]/10 px-3 py-1.5 text-[12px] text-[#4cc38a]"
+                    className="rounded-lg border border-[#15803d]/30 bg-[#15803d]/10 px-3 py-1.5 text-[12px] font-medium text-[#15803d]"
                   >
                     {notice}
                   </motion.div>
@@ -635,7 +560,7 @@ export function AdminDashboard() {
 
               <Link
                 href="/"
-                className="rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] px-3 py-1.5 text-[13px] text-[#a8a296] hover:text-[#efece6] lg:hidden"
+                className="rounded-lg border border-[rgba(20,23,28,0.12)] bg-white px-3 py-1.5 text-[13px] text-[#48505e] hover:text-[#14171c] lg:hidden"
               >
                 На сайт
               </Link>
@@ -643,7 +568,7 @@ export function AdminDashboard() {
           </header>
 
           {/* Mobile nav tabs */}
-          <div className="flex gap-1.5 overflow-x-auto border-b border-[rgba(239,236,230,0.08)] bg-[#111110] px-4 py-2 lg:hidden">
+          <div className="flex gap-1.5 overflow-x-auto border-b border-[rgba(20,23,28,0.08)] bg-white px-4 py-2 lg:hidden">
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
@@ -651,8 +576,8 @@ export function AdminDashboard() {
                 onClick={() => setActiveTab(item.id)}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-[12px] ${
                   activeTab === item.id
-                    ? "bg-[#e5852d] font-medium text-[#111110]"
-                    : "bg-[#1d1c19] text-[#a8a296]"
+                    ? "bg-[#14171c] font-medium text-white"
+                    : "bg-[#f3f4f6] text-[#48505e]"
                 }`}
               >
                 {item.label}
@@ -664,30 +589,14 @@ export function AdminDashboard() {
             {/* TAB 1: SITE CONTENT */}
             {activeTab === "content" && (
               <form onSubmit={saveContent} className="space-y-6">
-                <section className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-6">
-                  <h2 className="text-[16px] font-medium text-[#efece6]">
-                    Главный экран (Hero)
+                <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
+                  <h2 className="text-[16px] font-semibold text-[#14171c]">
+                    Главный экран
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
-                        Верхняя строка адреса и постов
-                      </label>
-                      <input
-                        type="text"
-                        value={content.hero.eyebrow}
-                        onChange={(e) =>
-                          setContent({
-                            ...content,
-                            hero: { ...content.hero, eyebrow: e.target.value },
-                          })
-                        }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
-                        Заголовок Hero
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
+                        Заголовок главной страницы
                       </label>
                       <input
                         type="text"
@@ -698,11 +607,11 @@ export function AdminDashboard() {
                             hero: { ...content.hero, title: e.target.value },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px]"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Подзаголовок
                       </label>
                       <textarea
@@ -714,19 +623,19 @@ export function AdminDashboard() {
                             hero: { ...content.hero, subtitle: e.target.value },
                           })
                         }
-                        className="w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] p-3 text-[14px]"
+                        className="w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white p-3 text-[14px]"
                       />
                     </div>
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-6">
-                  <h2 className="text-[16px] font-medium text-[#efece6]">
+                <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
+                  <h2 className="text-[16px] font-semibold text-[#14171c]">
                     Контакты (+998 и адрес в Ташкенте)
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Название сервиса
                       </label>
                       <input
@@ -741,11 +650,11 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         График работы
                       </label>
                       <input
@@ -760,11 +669,11 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Основной телефон (+998)
                       </label>
                       <input
@@ -779,11 +688,11 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 font-mono text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Городской телефон (+998)
                       </label>
                       <input
@@ -798,11 +707,11 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 font-mono text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px] tabular-nums"
                       />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Адрес
                       </label>
                       <input
@@ -817,19 +726,19 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px]"
                       />
                     </div>
                   </div>
                 </section>
 
-                <section className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-6">
-                  <h2 className="text-[16px] font-medium text-[#efece6]">
+                <section className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
+                  <h2 className="text-[16px] font-semibold text-[#14171c]">
                     Сезонный пакет (цены в сумах)
                   </h2>
                   <div className="mt-4 grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Заголовок пакета
                       </label>
                       <input
@@ -841,11 +750,11 @@ export function AdminDashboard() {
                             promo: { ...content.promo, title: e.target.value },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px]"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Цена со скидкой (сум)
                       </label>
                       <input
@@ -860,11 +769,11 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 font-mono text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="mb-1.5 block text-[12px] text-[#a8a296]">
+                      <label className="mb-1.5 block text-[12px] font-medium text-[#48505e]">
                         Старая цена (сум)
                       </label>
                       <input
@@ -879,7 +788,7 @@ export function AdminDashboard() {
                             },
                           })
                         }
-                        className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 font-mono text-[14px]"
+                        className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[14px] tabular-nums"
                       />
                     </div>
                   </div>
@@ -887,7 +796,7 @@ export function AdminDashboard() {
 
                 <button
                   type="submit"
-                  className="h-11 cursor-pointer rounded-lg bg-[#e5852d] px-6 text-[14px] font-medium text-[#111110] hover:bg-[#f0953e]"
+                  className="h-11 cursor-pointer rounded-lg bg-[#c43129] px-6 text-[14px] font-medium text-white hover:bg-[#a82620]"
                 >
                   Сохранить изменения контента
                 </button>
@@ -899,9 +808,9 @@ export function AdminDashboard() {
               <div className="space-y-6">
                 <form
                   onSubmit={addService}
-                  className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-5"
+                  className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                 >
-                  <h2 className="text-[15px] font-medium text-[#efece6]">
+                  <h2 className="text-[15px] font-semibold text-[#14171c]">
                     Добавить услугу в прайс-лист
                   </h2>
                   <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -910,7 +819,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setNewService({ ...newService, category: e.target.value })
                       }
-                      className="h-10 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px]"
+                      className="h-10 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px]"
                     >
                       {SERVICE_CATEGORIES.filter((c) => c !== "Все").map((c) => (
                         <option key={c} value={c}>
@@ -926,7 +835,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setNewService({ ...newService, title: e.target.value })
                       }
-                      className="h-10 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px] sm:col-span-2"
+                      className="h-10 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px] sm:col-span-2"
                     />
                     <input
                       type="number"
@@ -939,7 +848,7 @@ export function AdminDashboard() {
                           price_uzs: Number(e.target.value) || 0,
                         })
                       }
-                      className="h-10 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 font-mono text-[13px]"
+                      className="h-10 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px] tabular-nums"
                     />
                     <input
                       type="text"
@@ -948,7 +857,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setNewService({ ...newService, duration: e.target.value })
                       }
-                      className="h-10 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px]"
+                      className="h-10 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px]"
                     />
                     <input
                       type="text"
@@ -960,11 +869,11 @@ export function AdminDashboard() {
                           description: e.target.value,
                         })
                       }
-                      className="h-10 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px] sm:col-span-2"
+                      className="h-10 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px] sm:col-span-2"
                     />
                     <button
                       type="submit"
-                      className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#e5852d] px-4 text-[13px] font-medium text-[#111110]"
+                      className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#c43129] px-4 text-[13px] font-medium text-white hover:bg-[#a82620]"
                     >
                       <Plus className="h-4 w-4" strokeWidth={1.6} />
                       Добавить
@@ -972,14 +881,11 @@ export function AdminDashboard() {
                   </div>
                 </form>
 
-                <div className="space-y-3">
+                <div className="divide-y divide-[rgba(20,23,28,0.08)] overflow-hidden rounded-xl border border-[rgba(20,23,28,0.09)] bg-white">
                   {services.map((svc) => {
                     const isEditing = editingServiceId === svc.id;
                     return (
-                      <div
-                        key={svc.id}
-                        className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-4"
-                      >
+                      <div key={svc.id} className="p-4">
                         {isEditing && editServiceDraft ? (
                           <div className="grid gap-3 sm:grid-cols-3">
                             <input
@@ -991,7 +897,7 @@ export function AdminDashboard() {
                                   title: e.target.value,
                                 })
                               }
-                              className="h-9 rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 text-[13px] sm:col-span-2"
+                              className="h-9 rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[13px] sm:col-span-2"
                             />
                             <input
                               type="number"
@@ -1002,7 +908,7 @@ export function AdminDashboard() {
                                   price_uzs: Number(e.target.value) || 0,
                                 })
                               }
-                              className="h-9 rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 font-mono text-[13px]"
+                              className="h-9 rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[13px] tabular-nums"
                             />
                             <input
                               type="text"
@@ -1013,7 +919,7 @@ export function AdminDashboard() {
                                   description: e.target.value,
                                 })
                               }
-                              className="h-9 rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 text-[13px] sm:col-span-2"
+                              className="h-9 rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[13px] sm:col-span-2"
                             />
                             <div className="flex items-center justify-end gap-2">
                               <button
@@ -1022,14 +928,14 @@ export function AdminDashboard() {
                                   setEditingServiceId(null);
                                   setEditServiceDraft(null);
                                 }}
-                                className="h-9 rounded-lg px-3 text-[12px] text-[#a8a296] hover:bg-[#262420]"
+                                className="h-9 rounded-lg px-3 text-[12px] text-[#48505e]"
                               >
                                 Отмена
                               </button>
                               <button
                                 type="button"
                                 onClick={() => void saveServiceEdit()}
-                                className="h-9 cursor-pointer rounded-lg bg-[#e5852d] px-3 text-[12px] font-medium text-[#111110]"
+                                className="h-9 cursor-pointer rounded-lg bg-[#14171c] px-3 text-[12px] font-medium text-white"
                               >
                                 Сохранить
                               </button>
@@ -1038,15 +944,15 @@ export function AdminDashboard() {
                         ) : (
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="min-w-0 flex-1">
-                              <div className="font-mono text-[11px] text-[#7d776c]">
-                                {svc.category} · {svc.duration}
+                              <div className="text-[12px] text-[#6c7483]">
+                                {svc.category}, {svc.duration}
                               </div>
-                              <div className="mt-1 text-[15px] font-medium text-[#efece6]">
+                              <div className="mt-0.5 text-[15px] font-medium text-[#14171c]">
                                 {svc.title}
                               </div>
                             </div>
                             <div className="flex items-center gap-4">
-                              <span className="font-mono text-[15px] font-medium tabular-nums text-[#e5852d]">
+                              <span className="text-[15px] font-semibold tabular-nums text-[#14171c]">
                                 {formatUZS(svc.price_uzs)}
                               </span>
                               <button
@@ -1056,7 +962,7 @@ export function AdminDashboard() {
                                   setEditingServiceId(svc.id);
                                   setEditServiceDraft(svc);
                                 }}
-                                className="cursor-pointer rounded-lg p-2 text-[#a8a296] hover:bg-[#262420] hover:text-[#efece6]"
+                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
                               >
                                 <Pencil className="h-4 w-4" strokeWidth={1.5} />
                               </button>
@@ -1064,7 +970,7 @@ export function AdminDashboard() {
                                 type="button"
                                 aria-label="Удалить услугу"
                                 onClick={() => void deleteService(svc.id)}
-                                className="cursor-pointer rounded-lg p-2 text-[#a8a296] hover:bg-[#262420] hover:text-[#e5484d]"
+                                className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
                               >
                                 <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                               </button>
@@ -1083,12 +989,12 @@ export function AdminDashboard() {
               <div className="space-y-6">
                 <form
                   onSubmit={addQa}
-                  className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-5"
+                  className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                 >
-                  <h2 className="text-[15px] font-medium text-[#efece6]">
+                  <h2 className="text-[15px] font-semibold text-[#14171c]">
                     Добавить вопрос и ответ в базу знаний AI-ассистента
                   </h2>
-                  <p className="mt-1 text-[13px] text-[#a8a296]">
+                  <p className="mt-1 text-[13px] text-[#48505e]">
                     Если клиент задаст похожий вопрос, ассистент выдаст ответ из
                     этой базы без обращения к внешнему LLM.
                   </p>
@@ -1101,7 +1007,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setNewQa({ ...newQa, question: e.target.value })
                       }
-                      className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px]"
+                      className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px]"
                     />
                     <textarea
                       rows={2}
@@ -1111,7 +1017,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setNewQa({ ...newQa, answer: e.target.value })
                       }
-                      className="w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] p-3 text-[13px]"
+                      className="w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white p-3 text-[13px]"
                     />
                     <div className="flex flex-wrap gap-3">
                       <input
@@ -1121,11 +1027,11 @@ export function AdminDashboard() {
                         onChange={(e) =>
                           setNewQa({ ...newQa, keywords: e.target.value })
                         }
-                        className="h-10 flex-1 rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#111110] px-3 text-[13px]"
+                        className="h-10 flex-1 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-3 text-[13px]"
                       />
                       <button
                         type="submit"
-                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#e5852d] px-5 text-[13px] font-medium text-[#111110]"
+                        className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-lg bg-[#c43129] px-5 text-[13px] font-medium text-white hover:bg-[#a82620]"
                       >
                         <Plus className="h-4 w-4" strokeWidth={1.6} />
                         Сохранить в БД
@@ -1136,7 +1042,7 @@ export function AdminDashboard() {
 
                 <div className="relative">
                   <Search
-                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#7d776c]"
+                    className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#6c7483]"
                     strokeWidth={1.5}
                   />
                   <input
@@ -1144,7 +1050,7 @@ export function AdminDashboard() {
                     value={qaSearch}
                     onChange={(e) => setQaSearch(e.target.value)}
                     placeholder="Поиск по вопросам, ответам или тегам"
-                    className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.1)] bg-[#1d1c19] pr-3 pl-9 text-[13px]"
+                    className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.14)] bg-white pr-3 pl-9 text-[13px]"
                   />
                 </div>
 
@@ -1154,7 +1060,7 @@ export function AdminDashboard() {
                     return (
                       <div
                         key={item.id}
-                        className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-5"
+                        className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                       >
                         {isEditing && editQaDraft ? (
                           <div className="space-y-3">
@@ -1167,7 +1073,7 @@ export function AdminDashboard() {
                                   question: e.target.value,
                                 })
                               }
-                              className="h-10 w-full rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 text-[13px]"
+                              className="h-10 w-full rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[13px]"
                             />
                             <textarea
                               rows={3}
@@ -1178,7 +1084,7 @@ export function AdminDashboard() {
                                   answer: e.target.value,
                                 })
                               }
-                              className="w-full rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] p-3 text-[13px]"
+                              className="w-full rounded-lg border border-[rgba(20,23,28,0.18)] bg-white p-3 text-[13px]"
                             />
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <input
@@ -1191,7 +1097,7 @@ export function AdminDashboard() {
                                   })
                                 }
                                 placeholder="Ключевые слова"
-                                className="h-9 flex-1 rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 text-[12px]"
+                                className="h-9 flex-1 rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[12px]"
                               />
                               <div className="flex items-center gap-2">
                                 <button
@@ -1200,14 +1106,14 @@ export function AdminDashboard() {
                                     setEditingQaId(null);
                                     setEditQaDraft(null);
                                   }}
-                                  className="h-9 rounded-lg px-3 text-[12px] text-[#a8a296]"
+                                  className="h-9 rounded-lg px-3 text-[12px] text-[#48505e]"
                                 >
                                   Отмена
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => void saveQaEdit(item.id)}
-                                  className="h-9 cursor-pointer rounded-lg bg-[#e5852d] px-4 text-[12px] font-medium text-[#111110]"
+                                  className="h-9 cursor-pointer rounded-lg bg-[#14171c] px-4 text-[12px] font-medium text-white"
                                 >
                                   Сохранить
                                 </button>
@@ -1218,12 +1124,12 @@ export function AdminDashboard() {
                           <div>
                             <div className="flex items-start justify-between gap-4">
                               <div className="space-y-1">
-                                <div className="flex items-center gap-2 font-mono text-[11px]">
+                                <div className="text-[12px]">
                                   <span
                                     className={
                                       item.source === "admin"
-                                        ? "text-[#4cc38a]"
-                                        : "text-[#e5852d]"
+                                        ? "font-medium text-[#15803d]"
+                                        : "font-medium text-[#c43129]"
                                     }
                                   >
                                     {item.source === "admin"
@@ -1231,12 +1137,12 @@ export function AdminDashboard() {
                                       : `Автосохранено AI (${item.model || "LLM"})`}
                                   </span>
                                   {!item.is_active && (
-                                    <span className="text-[#e5484d]">
-                                      · скрыт
+                                    <span className="ml-2 text-[#b91c1c]">
+                                      скрыт
                                     </span>
                                   )}
                                 </div>
-                                <h3 className="text-[15px] font-medium text-[#efece6]">
+                                <h3 className="text-[15px] font-medium text-[#14171c]">
                                   {item.question}
                                 </h3>
                               </div>
@@ -1254,7 +1160,7 @@ export function AdminDashboard() {
                                       is_active: item.is_active,
                                     });
                                   }}
-                                  className="cursor-pointer rounded-lg p-2 text-[#a8a296] hover:bg-[#262420] hover:text-[#efece6]"
+                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
                                 >
                                   <Pencil className="h-4 w-4" strokeWidth={1.5} />
                                 </button>
@@ -1262,14 +1168,14 @@ export function AdminDashboard() {
                                   type="button"
                                   aria-label="Удалить Q&A"
                                   onClick={() => void deleteQa(item.id)}
-                                  className="cursor-pointer rounded-lg p-2 text-[#a8a296] hover:bg-[#262420] hover:text-[#e5484d]"
+                                  className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
                                 >
                                   <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                                 </button>
                               </div>
                             </div>
 
-                            <p className="mt-2 text-[14px] leading-relaxed text-[#a8a296]">
+                            <p className="mt-2 text-[14px] leading-relaxed text-[#48505e]">
                               {item.answer}
                             </p>
                           </div>
@@ -1285,7 +1191,7 @@ export function AdminDashboard() {
             {activeTab === "messages" && (
               <div className="space-y-3">
                 {messages.length === 0 ? (
-                  <div className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-8 text-center text-[14px] text-[#a8a296]">
+                  <div className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-8 text-center text-[14px] text-[#48505e]">
                     Сообщений из чата ассистента пока нет. После первого диалога
                     на сайте все сообщения появятся здесь для редактирования и
                     модерации.
@@ -1294,13 +1200,13 @@ export function AdminDashboard() {
                   messages.map((msg) => (
                     <div
                       key={msg.id}
-                      className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-4"
+                      className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-4"
                     >
                       <div className="flex items-center justify-between gap-3">
-                        <div className="font-mono text-[11px] text-[#7d776c]">
-                          {msg.role === "user" ? "Клиент" : "Ассистент"} ·{" "}
-                          {msg.source} · сессия {msg.session_id}
-                          {msg.is_edited ? " · отредактировано" : ""}
+                        <div className="text-[12px] text-[#6c7483]">
+                          {msg.role === "user" ? "Клиент" : "Ассистент"} (
+                          {msg.source}) — сессия {msg.session_id}
+                          {msg.is_edited ? " (изменено)" : ""}
                         </div>
                         <div className="flex items-center gap-1">
                           <button
@@ -1309,14 +1215,14 @@ export function AdminDashboard() {
                               setEditingMsgId(msg.id);
                               setEditingMsgText(msg.content);
                             }}
-                            className="cursor-pointer rounded p-1.5 text-[#a8a296] hover:bg-[#262420] hover:text-[#efece6]"
+                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#14171c]"
                           >
                             <Pencil className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
                           <button
                             type="button"
                             onClick={() => void deleteAdminMessage(msg.id)}
-                            className="cursor-pointer rounded p-1.5 text-[#a8a296] hover:bg-[#262420] hover:text-[#e5484d]"
+                            className="cursor-pointer rounded p-1.5 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
                           >
                             <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                           </button>
@@ -1329,12 +1235,12 @@ export function AdminDashboard() {
                             type="text"
                             value={editingMsgText}
                             onChange={(e) => setEditingMsgText(e.target.value)}
-                            className="h-9 flex-1 rounded-lg border border-[rgba(239,236,230,0.14)] bg-[#111110] px-3 text-[13px]"
+                            className="h-9 flex-1 rounded-lg border border-[rgba(20,23,28,0.18)] bg-white px-3 text-[13px]"
                           />
                           <button
                             type="button"
                             onClick={() => void saveAdminMessageEdit(msg.id)}
-                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#e5852d] px-3 text-[12px] font-medium text-[#111110]"
+                            className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-[#14171c] px-3 text-[12px] font-medium text-white"
                           >
                             <Check className="h-3.5 w-3.5" strokeWidth={1.7} />
                             Сохранить
@@ -1342,13 +1248,13 @@ export function AdminDashboard() {
                           <button
                             type="button"
                             onClick={() => setEditingMsgId(null)}
-                            className="inline-flex h-9 cursor-pointer items-center rounded-lg px-2 text-[#a8a296]"
+                            className="inline-flex h-9 cursor-pointer items-center rounded-lg px-2 text-[#6c7483]"
                           >
                             <X className="h-4 w-4" strokeWidth={1.5} />
                           </button>
                         </div>
                       ) : (
-                        <p className="mt-2 text-[14px] text-[#efece6]">
+                        <p className="mt-2 text-[14px] text-[#14171c]">
                           {msg.content}
                         </p>
                       )}
@@ -1364,36 +1270,37 @@ export function AdminDashboard() {
                 {feedbacks.map((fb) => (
                   <div
                     key={fb.id}
-                    className="rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-5"
+                    className="rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-5"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[16px] font-medium text-[#efece6]">
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[16px] font-semibold text-[#14171c]">
                             {fb.name}
                           </span>
-                          <span className="font-mono text-[14px] tabular-nums text-[#e5852d]">
+                          <span className="text-[14px] font-medium tabular-nums text-[#c43129]">
                             {fb.phone}
                           </span>
-                          <span className="rounded bg-[#262420] px-2 py-0.5 font-mono text-[11px] text-[#a8a296]">
+                          <span className="rounded bg-[#f3f4f6] px-2 py-0.5 text-[11px] font-medium text-[#48505e]">
                             {fb.source === "telegram_mini_app"
                               ? "Telegram Mini App"
                               : "Сайт"}
                           </span>
                           {fb.telegram_sent && (
-                            <span className="font-mono text-[11px] text-[#4cc38a]">
-                              Отправлено в бот
+                            <span className="text-[12px] text-[#15803d]">
+                              Доставлено в бот
                             </span>
                           )}
                         </div>
-                        <div className="mt-1.5 text-[13px] text-[#a8a296]">
-                          {fb.car_model && <span>Авто: {fb.car_model} · </span>}
+                        <div className="mt-1.5 text-[13px] text-[#48505e]">
+                          {fb.car_model && <span>Авто: {fb.car_model}</span>}
+                          {fb.car_model && fb.service_interest && <span> — </span>}
                           {fb.service_interest && (
-                            <span>Услуга: {fb.service_interest}</span>
+                            <span>{fb.service_interest}</span>
                           )}
                         </div>
                         {fb.message && (
-                          <p className="mt-2 text-[14px] text-[#efece6]">
+                          <p className="mt-2 text-[14px] text-[#14171c]">
                             {fb.message}
                           </p>
                         )}
@@ -1408,7 +1315,7 @@ export function AdminDashboard() {
                               e.target.value as FeedbackSubmission["status"]
                             )
                           }
-                          className="h-9 rounded-lg border border-[rgba(239,236,230,0.12)] bg-[#111110] px-2.5 text-[12px] text-[#efece6]"
+                          className="h-9 rounded-lg border border-[rgba(20,23,28,0.14)] bg-white px-2.5 text-[12px] text-[#14171c]"
                         >
                           <option value="new">Новая</option>
                           <option value="in_progress">В работе</option>
@@ -1418,7 +1325,7 @@ export function AdminDashboard() {
                           type="button"
                           aria-label="Удалить заявку"
                           onClick={() => void deleteFeedback(fb.id)}
-                          className="cursor-pointer rounded-lg p-2 text-[#a8a296] hover:bg-[#262420] hover:text-[#e5484d]"
+                          className="cursor-pointer rounded-lg p-2 text-[#48505e] hover:bg-[#f3f4f6] hover:text-[#b91c1c]"
                         >
                           <Trash2 className="h-4 w-4" strokeWidth={1.5} />
                         </button>
@@ -1431,11 +1338,11 @@ export function AdminDashboard() {
 
             {/* TAB 6: AI SETTINGS */}
             {activeTab === "settings" && (
-              <div className="max-w-xl rounded-xl border border-[rgba(239,236,230,0.08)] bg-[#1d1c19] p-6">
-                <h2 className="text-[16px] font-medium text-[#efece6]">
+              <div className="max-w-xl rounded-xl border border-[rgba(20,23,28,0.09)] bg-white p-6">
+                <h2 className="text-[16px] font-semibold text-[#14171c]">
                   Модель AI-агента при отсутствии ответа в БД
                 </h2>
-                <p className="mt-1.5 text-[14px] text-[#a8a296]">
+                <p className="mt-1.5 text-[14px] text-[#48505e]">
                   Если вопроса клиента ещё нет в базе знаний Q&A, система
                   отправляет его выбранному провайдеру и автоматически записывает
                   полученную пару в Neon PostgreSQL.
@@ -1447,17 +1354,17 @@ export function AdminDashboard() {
                     onClick={() => void updateProvider("gemini")}
                     className={`cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                       aiProvider === "gemini"
-                        ? "border-[#e5852d] bg-[#262420]"
-                        : "border-[rgba(239,236,230,0.1)] bg-[#111110] hover:border-[rgba(239,236,230,0.2)]"
+                        ? "border-[#c43129] bg-[#c43129]/5"
+                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#14171c]"
                     }`}
                   >
-                    <div className="font-mono text-[12px] text-[#e5852d]">
+                    <div className="text-[12px] font-medium text-[#c43129]">
                       Google Gemini
                     </div>
-                    <div className="mt-1 text-[15px] font-medium text-[#efece6]">
+                    <div className="mt-1 text-[15px] font-semibold text-[#14171c]">
                       Gemini 3.1 Flash Lite
                     </div>
-                    <div className="mt-1 font-mono text-[11px] text-[#7d776c]">
+                    <div className="mt-1 text-[12px] text-[#6c7483]">
                       gemini-3.1-flash-lite
                     </div>
                   </button>
@@ -1467,17 +1374,17 @@ export function AdminDashboard() {
                     onClick={() => void updateProvider("groq")}
                     className={`cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                       aiProvider === "groq"
-                        ? "border-[#e5852d] bg-[#262420]"
-                        : "border-[rgba(239,236,230,0.1)] bg-[#111110] hover:border-[rgba(239,236,230,0.2)]"
+                        ? "border-[#c43129] bg-[#c43129]/5"
+                        : "border-[rgba(20,23,28,0.12)] bg-white hover:border-[#14171c]"
                     }`}
                   >
-                    <div className="font-mono text-[12px] text-[#e5852d]">
+                    <div className="text-[12px] font-medium text-[#c43129]">
                       Groq Cloud
                     </div>
-                    <div className="mt-1 text-[15px] font-medium text-[#efece6]">
+                    <div className="mt-1 text-[15px] font-semibold text-[#14171c]">
                       Groq LPU Inference
                     </div>
-                    <div className="mt-1 font-mono text-[11px] text-[#7d776c]">
+                    <div className="mt-1 text-[12px] text-[#6c7483]">
                       llama-3.3-70b-versatile
                     </div>
                   </button>

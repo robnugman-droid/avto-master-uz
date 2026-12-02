@@ -71,7 +71,7 @@ test.describe("AVTOMASTER PRO E2E", () => {
     await panel.getByLabel("Текст редактирования").fill("Сколько стоит замена масла и фильтра?");
     await panel.getByRole("button", { name: "Сохранить" }).click();
     await expect(panel).toContainText("Сколько стоит замена масла и фильтра?");
-    await expect(panel).toContainText("ред.");
+    await expect(panel).toContainText("(изменено)");
 
     // 4. Delete an assistant message
     const countBefore = await panel.getByTestId("chat-message-assistant").count();
