@@ -1,14 +1,15 @@
 import { HomeClient } from "@/components/home-client";
-import {
-  DEFAULT_SERVICES,
-  DEFAULT_SITE_CONTENT,
-} from "@/lib/default-data";
+import { getServices, getSiteContent } from "@/lib/data-service";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [content, services] = await Promise.all([
+    getSiteContent(),
+    getServices(),
+  ]);
+
   return (
-    <HomeClient
-      initialContent={DEFAULT_SITE_CONTENT}
-      initialServices={DEFAULT_SERVICES}
-    />
+    <HomeClient initialContent={content} initialServices={services} />
   );
 }

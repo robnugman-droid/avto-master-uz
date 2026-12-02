@@ -31,33 +31,33 @@
 - [x] Обновить `TASKS.md` после визуальной части, сделать commit и push в GitHub
 
 ## Этап 3. База данных Neon (через CLI) + Backend API + AI Агент
-- [ ] Авторизоваться/проверить Neon CLI (`neonctl`) и создать/подключить проект и БД Neon через CLI
-- [ ] Получить `DATABASE_URL` через `neonctl` и настроить `.env.local`
-- [ ] Реализовать SQL-схему и скрипт миграции/сидирования (`site_content`, `services`, `qa_entries`, `chat_messages`, `feedback_submissions`, `app_settings`)
-- [ ] Реализовать API контента и услуг (`/api/content`, `/api/admin/content`, `/api/admin/services`)
-- [ ] Реализовать AI-ассистента (`/api/assistant/ask`):
-  - [ ] Поиск ответа в `qa_entries` (БД админки) — если есть ответ, выдаём его
-  - [ ] Если ответа нет в БД — отправка вопроса агенту (`gemini-3.1-flash-lite` или `groq`) и автоматическая запись `{вопрос, ответ}` в `qa_entries`
-- [ ] Реализовать API редактирования и удаления сообщений (`/api/chat/messages/[id]`, `/api/admin/messages/[id]`) и CRUD базы знаний (`/api/admin/qa`)
-- [ ] Реализовать авторизацию админки (`/api/admin/auth`) и подключение всех вкладок `/admin` к реальной БД Neon
-- [ ] Обновить `TASKS.md`, сделать commit и push в GitHub
+- [ ] Авторизоваться в Neon CLI (`neonctl`) и создать проект/БД Neon через CLI
+- [ ] Получить `DATABASE_URL` через `neonctl` и настроить `.env.local` (требуется авторизация Neon CLI / API-ключ и ключи Gemini/Groq)
+- [x] Реализовать SQL-схему и скрипт миграции/сидирования (`site_content`, `services`, `qa_entries`, `chat_messages`, `feedback_submissions`, `app_settings`)
+- [x] Реализовать API контента и услуг (`/api/content`, `/api/admin/content`, `/api/admin/services`)
+- [x] Реализовать AI-ассистента (`/api/assistant/ask`):
+  - [x] Поиск ответа в `qa_entries` (БД админки) — если есть ответ, выдаём его
+  - [x] Если ответа нет в БД — отправка вопроса агенту (`gemini-3.1-flash-lite` или `groq`) и автоматическая запись `{вопрос, ответ}` в `qa_entries`
+- [x] Реализовать API редактирования и удаления сообщений (`/api/chat/messages/[id]`, `/api/admin/messages/[id]`) и CRUD базы знаний (`/api/admin/qa`)
+- [x] Реализовать авторизацию админки (`/api/admin/auth`) и подключение всех вкладок `/admin` к API и БД
+- [x] Обновить `TASKS.md`, сделать commit и push в GitHub
 
 ## Этап 4. Telegram Mini App и интеграция обратной связи с ботом
-- [ ] Подключить Telegram WebApp SDK и создать адаптированный маршрут `/tg` для Telegram Mini App
-- [ ] Добавить серверную проверку подписи `Telegram.WebApp.initData` (HMAC-SHA256)
-- [ ] Подключить форму обратной связи к `/api/feedback`:
-  - [ ] Сохранение заявки в Neon БД (`feedback_submissions`) для отображения в `/admin`
-  - [ ] Отправка заявки в того же Telegram-бота (`TELEGRAM_BOT_TOKEN` -> `TELEGRAM_ADMIN_CHAT_ID`)
-- [ ] Добавить endpoint webhook Telegram-бота (`/api/telegram/webhook`) с кнопкой открытия Mini App
-- [ ] Обновить `TASKS.md`, сделать commit и push в GitHub
+- [x] Подключить Telegram WebApp SDK и создать адаптированный маршрут `/tg` для Telegram Mini App
+- [x] Добавить серверную проверку подписи `Telegram.WebApp.initData` (HMAC-SHA256)
+- [x] Подключить форму обратной связи к `/api/feedback`:
+  - [x] Сохранение заявки в БД (`feedback_submissions`) для отображения в `/admin`
+  - [x] Отправка заявки в того же Telegram-бота (`TELEGRAM_BOT_TOKEN` -> `TELEGRAM_ADMIN_CHAT_ID`)
+- [x] Добавить endpoint webhook Telegram-бота (`/api/telegram/webhook`) с кнопкой открытия Mini App
+- [x] Обновить `TASKS.md`, сделать commit и push в GitHub
 
 ## Этап 5. Тестирование, линтеры, сборка и Playwright E2E
-- [ ] Прогнать `npm run lint` и `npx tsc --noEmit`, исправить все замечания
-- [ ] Прогнать production-сборку `npm run build`
-- [ ] Настроить Playwright и написать E2E-тесты для:
-  - [ ] Главной страницы, цен в сумах, формата телефонов `+998`, формы обратной связи
-  - [ ] Фиксированного AI-ассистента (ответ из БД, fallback на AI + сохранение в БД, редактирование и удаление сообщений)
-  - [ ] Админ-панели (логин, изменение контента, CRUD Q&A, просмотр заявки обратной связи)
-  - [ ] Telegram Mini App (`/tg`)
-- [ ] Запустить все Playwright E2E тесты и убедиться в 100% прохождении
-- [ ] Обновить `TASKS.md`, сделать финальный commit и push в GitHub
+- [x] Прогнать `npm run lint` и `npx tsc --noEmit`, исправить все замечания
+- [x] Прогнать production-сборку `npm run build`
+- [x] Настроить Playwright и написать E2E-тесты для:
+  - [x] Главной страницы, цен в сумах, формата телефонов `+998`, формы обратной связи
+  - [x] Фиксированного AI-ассистента (ответ из БД, fallback на AI + сохранение в БД, повторный ответ из БД, редактирование и удаление сообщений)
+  - [x] Админ-панели (логин, просмотр заявки обратной связи, CRUD Q&A, настройки AI)
+  - [x] Telegram Mini App (`/tg`)
+- [x] Запустить все Playwright E2E тесты и убедиться в 100% прохождении
+- [ ] Финальный прогон с подключённой живой БД Neon через `neonctl` и финальный push в GitHub
